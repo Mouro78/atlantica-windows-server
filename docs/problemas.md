@@ -19,6 +19,15 @@ Formato: **problema → diagnóstico → causa → solução**, com o servidor i
 
 <!-- Novos problemas a partir daqui, o mais recente em cima. -->
 
+### P02 · Add-Computer falha com "The user name or password is incorrect"
+
+- **Data e máquina:** 2026-11-28 · LIS-SRV02
+- **Problema:** ao juntar o LIS-SRV02 ao domínio, o `Add-Computer` falhou com "Computer 'WIN-E3S10C2CQVU' failed to join domain 'atlantica.pt' from its current workgroup 'WORKGROUP' with following error message: The user name or password is incorrect."
+- **Diagnóstico:** a rede e o DNS estavam bem: `Test-NetConnection 192.168.10.1 -Port 389` deu `TcpTestSucceeded : True` e `nslookup atlantica.pt` devolveu 192.168.10.1. O erro era, por isso, de autenticação. Revendo o comando, a credencial indicada era `ATLANTICA\Administrador`.
+- **Causa:** o nome da conta estava em português. Num Windows Server em inglês, a conta de administração do domínio chama-se `Administrator`, e uma conta inexistente dá o mesmo erro que uma palavra-passe errada (o Windows não distingue os dois casos, de propósito, para não revelar que contas existem).
+- **Solução:** repetir com `Add-Computer -DomainName atlantica.pt -NewName LIS-SRV02 -Credential ATLANTICA\Administrator -Restart`. Confirmação: depois do reinício, o sconfig mostra `Domain: atlantica.pt` e `Computer name: LIS-SRV02`.
+- **Evidência:** `evidencias/fase1-lab1/LIS-SRV02-T6-erro-credencial.png`, `evidencias/fase1-lab1/LIS-SRV02-T6-sconfig-dominio.png`
+
 ### P01 · nslookup responde "Server: UnKnown, Address ::1" depois da promoção
 
 - **Data e máquina:** 2026-11-28 · LIS-SRV01
