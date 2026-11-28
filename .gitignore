@@ -1,0 +1,26 @@
+# Imagens e discos de VMs: nunca no repositório
+*.iso
+*.vmdk
+*.vhd
+*.vhdx
+*.vmem
+*.vmsn
+*.vmss
+*.nvram
+*.vmx
+*.vmxf
+*.lck/
+
+# Segredos
+*.pfx
+*.key
+*password*
+*passwd*
+*.credential.xml
+secrets/
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*
