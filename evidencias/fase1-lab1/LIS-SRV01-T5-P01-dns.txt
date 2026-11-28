@@ -1,0 +1,52 @@
+===== LIS-SRV01 · 2026-11-28 21:34–21:37 · Tarefa 5 · verificação e correção do DNS =====
+
+PS> Get-ADForest | Select-Object Name, ForestMode, SchemaMaster
+Name         ForestMode        SchemaMaster
+atlantica.pt Windows2025Forest LIS-SRV01.atlantica.pt
+
+PS> Get-ADDomain | Select-Object DNSRoot, DomainMode, PDCEmulator
+DNSRoot      DomainMode        PDCEmulator
+atlantica.pt Windows2025Domain LIS-SRV01.atlantica.pt
+
+PS> Get-Service ADWS, KDC, Netlogon, DNS | Select-Object Name, Status
+ADWS     Running
+DNS      Running
+KDC      Running
+Netlogon Running
+
+--- ANTES da correção ---
+PS> nslookup atlantica.pt
+DNS request timed out.
+    timeout was 2 seconds.
+Server:  UnKnown
+Address:  ::1
+Name:    atlantica.pt
+
+PS> dcdiag /q
+         There are warning or error events within the last 24 hours after the SYSVOL has been shared.  Failing SYSVOL replication problems may cause Group Policy problems.
+         ......................... LIS-SRV01 failed test DFSREvent
+
+PS> Get-DnsClientServerAddress -InterfaceAlias Ethernet0
+Ethernet0  4 IPv4  {127.0.0.1}
+Ethernet0  4 IPv6  {::1}
+
+--- Correção ---
+PS> Set-DnsClientServerAddress -InterfaceAlias Ethernet0 -ServerAddresses 192.168.10.1,127.0.0.1
+PS> Add-DnsServerPrimaryZone -NetworkId "192.168.10.0/24" -ReplicationScope Forest
+PS> ipconfig /registerdns
+PS> netsh interface ipv6 delete dnsservers "Ethernet0" all
+
+--- DEPOIS da correção ---
+PS> Get-DnsClientServerAddress -InterfaceAlias Ethernet0
+Ethernet0  4 IPv4  {192.168.10.1, 127.0.0.1}
+Ethernet0  4 IPv6  {}
+
+PS> nslookup atlantica.pt
+Server:  LIS-SRV01.atlantica.pt
+Address:  192.168.10.1
+Name:    atlantica.pt
+Address:  192.168.10.1
+
+PS> Resolve-DnsName atlantica.pt
+Name          Type  TTL  Section  IPAddress
+atlantica.pt  A     600  Answer   192.168.10.1
