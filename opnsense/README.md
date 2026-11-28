@@ -1,4 +1,4 @@
-# GW01 · OPNsense
+# ATL-FW01 · OPNsense
 
 Fase 2. Aqui ficam os passos de instalação, as interfaces, as regras de firewall entre sites e o relay DHCP.
 

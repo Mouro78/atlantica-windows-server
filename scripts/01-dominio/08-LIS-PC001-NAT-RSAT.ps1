@@ -1,8 +1,8 @@
 ﻿<#
-    Máquina : PC01
+    Máquina : LIS-PC001
     Lab 1   : Tarefa 12 · placa NAT temporária, RSAT (o WAC instala-se à mão)
-    Antes   : no VMware, acrescentar ao PC01 um 2.º Network Adapter em NAT.
-    Fase 2  : quando o GW01 (OPNsense) existir, esta placa deixa de ser precisa.
+    Antes   : no VMware, acrescentar ao LIS-PC001 um 2.º Network Adapter em NAT.
+    Fase 2  : quando o ATL-FW01 (OPNsense) existir, esta placa deixa de ser precisa.
 #>
 #Requires -RunAsAdministrator
 
@@ -28,7 +28,7 @@ Test-NetConnection www.microsoft.com -Port 443
 Write-Host @'
 Agora, à mão:
   1. Instalar o Windows Admin Center (Administration Mode, Express setup, certificado autoassinado)
-     e ligar o DC01 e o DC02 (Add > Servers > Search Active Directory).
+     e ligar o LIS-SRV01 e o LIS-SRV02 (Add > Servers > Search Active Directory).
   2. No VMware, desligar a placa NAT (desmarcar Connected).
   3. Repor a rota:  New-NetRoute -InterfaceAlias LAN -DestinationPrefix 0.0.0.0/0 -NextHop 192.168.10.254
   4. Confirmar:    nslookup atlantica.pt

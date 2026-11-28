@@ -1,5 +1,5 @@
 ﻿<#
-    Máquina : DC01
+    Máquina : LIS-SRV01
     Lab 1   : Tarefa 5 · nova floresta atlantica.pt, nível funcional 2025
 #>
 #Requires -RunAsAdministrator
@@ -15,4 +15,4 @@ Install-ADDSForest -DomainName $cfg.DomainName `
     -SafeModeAdministratorPassword (Read-Host 'Password DSRM' -AsSecureString)
 
 # O servidor reinicia sozinho. Depois correr scripts\testes\Test-Lab1.ps1 -Etapa Floresta
-# e criar o snapshot DC01-T5-floresta.
+# e criar o snapshot LIS-SRV01-T5-floresta.

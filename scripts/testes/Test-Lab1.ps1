@@ -1,5 +1,5 @@
 ﻿<#
-    Máquina : DC01 (ou PC01 com RSAT)
+    Máquina : LIS-SRV01 (ou LIS-PC001 com RSAT)
     Lab 1   : recolhe as evidências pedidas no guião e guarda-as num ficheiro
               com o servidor e a hora identificados, para o relatório.
 
@@ -36,11 +36,11 @@ if ($Etapa -in 'Tudo', 'Replicacao') {
         Get-ADDomainController -Filter * | Select-Object Name, IPv4Address, IsGlobalCatalog, Site
     }
     Secao 'repadmin /replsummary' { repadmin /replsummary }
-    Secao 'Teste de replicação: objeto criado no DC01 lido no DC02' {
-        New-ADUser -Name 'teste.replicacao' -Server DC01
+    Secao 'Teste de replicação: objeto criado no LIS-SRV01 lido no LIS-SRV02' {
+        New-ADUser -Name 'teste.replicacao' -Server LIS-SRV01
         Start-Sleep -Seconds 15
-        Get-ADUser 'teste.replicacao' -Server DC02 | Select-Object Name, DistinguishedName
-        Remove-ADUser 'teste.replicacao' -Server DC01 -Confirm:$false
+        Get-ADUser 'teste.replicacao' -Server LIS-SRV02 | Select-Object Name, DistinguishedName
+        Remove-ADUser 'teste.replicacao' -Server LIS-SRV01 -Confirm:$false
     }
 }
 
@@ -57,7 +57,7 @@ if ($Etapa -in 'Tudo', 'Objetos') {
     Secao 'AGDLP: membros efetivos de DL_Partilha_Operacoes_RW' {
         Get-ADGroupMember 'DL_Partilha_Operacoes_RW' -Recursive | Select-Object SamAccountName
     }
-    Secao 'Onde está o PC01' { Get-ADComputer PC01 | Select-Object DistinguishedName }
+    Secao 'Onde está o LIS-PC001' { Get-ADComputer LIS-PC001 | Select-Object DistinguishedName }
 }
 
 if ($Etapa -in 'Tudo', 'GPO') {

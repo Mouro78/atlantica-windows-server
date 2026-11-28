@@ -19,12 +19,12 @@ Infraestrutura de uma empresa fictícia de transportes, com sede em Lisboa e fil
 
 | VM | Site | Sistema | IP | Função |
 | --- | --- | --- | --- | --- |
-| GW01 | Entre sites | OPNsense | 192.168.10.254 · 192.168.20.254 | Router, firewall, relay DHCP |
-| DC01 | Lisboa | WS 2025 Desktop Experience | 192.168.10.1 | AD DS, DNS, DHCP principal |
-| DC02 | Lisboa | WS 2025 Server Core | 192.168.10.2 | AD DS, DNS, DHCP failover |
-| FS01 | Lisboa | WS 2025 Server Core | 192.168.10.5 | Ficheiros, FSRM, VSS |
-| PC01 | Lisboa | Windows 11 Enterprise | 192.168.10.3 | Posto cliente, RSAT, WAC |
-| DC03 | Porto | WS 2025 Server Core | 192.168.20.1 | AD DS e DNS da filial |
+| ATL-FW01 | Entre sites | OPNsense | 192.168.10.254 · 192.168.20.254 | Router, firewall, relay DHCP |
+| LIS-SRV01 | Lisboa | WS 2025 Desktop Experience | 192.168.10.1 | AD DS, DNS, DHCP principal |
+| LIS-SRV02 | Lisboa | WS 2025 Server Core | 192.168.10.2 | AD DS, DNS, DHCP failover |
+| LIS-SRV03 | Lisboa | WS 2025 Server Core | 192.168.10.5 | Ficheiros, FSRM, VSS |
+| LIS-PC001 | Lisboa | Windows 11 Enterprise | 192.168.10.3 | Posto cliente, RSAT, WAC |
+| POR-SRV01 | Porto | WS 2025 Server Core | 192.168.20.1 | AD DS e DNS da filial |
 
 Detalhes e justificações em [docs/arquitetura.md](docs/arquitetura.md) e [docs/enderecamento.md](docs/enderecamento.md).
 
@@ -33,7 +33,7 @@ Detalhes e justificações em [docs/arquitetura.md](docs/arquitetura.md) e [docs
 ```
 docs/         arquitetura, endereçamento, registo de problemas
 scripts/      PowerShell por área, pela ordem de execução
-opnsense/     configuração do GW01 (sem segredos)
+opnsense/     configuração do ATL-FW01 (sem segredos)
 evidencias/   saídas de comandos e capturas, por fase
 relatorio/    relatório do projeto
 ```

@@ -1,5 +1,5 @@
 ﻿<#
-    Máquina : DC01
+    Máquina : LIS-SRV01
     Lab 1   : Tarefa 9 · estrutura de OU da Atlântica Logística
     Pode correr-se mais de uma vez: só cria o que falta.
 #>

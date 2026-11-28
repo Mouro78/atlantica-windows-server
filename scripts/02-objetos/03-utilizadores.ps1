@@ -1,5 +1,5 @@
 ﻿<#
-    Máquina : DC01
+    Máquina : LIS-SRV01
     Lab 1   : Tarefa 9 · utilizadores fictícios a partir de utilizadores.csv
     A password inicial é pedida uma vez e tem de ser mudada no primeiro login.
 #>

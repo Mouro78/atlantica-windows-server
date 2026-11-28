@@ -10,19 +10,20 @@
     InterfaceAlias = 'Ethernet0'
     PrefixLength   = 24
 
+    # IPs por máquina (chave = nome sem o prefixo do site: SRV01 = LIS-SRV01)
     Lisboa = @{
         Subnet  = '192.168.10.0/24'
         Gateway = '192.168.10.254'
-        DC01    = '192.168.10.1'
-        DC02    = '192.168.10.2'
-        PC01    = '192.168.10.3'
-        FS01    = '192.168.10.5'
+        SRV01    = '192.168.10.1'
+        SRV02    = '192.168.10.2'
+        PC001    = '192.168.10.3'
+        SRV03    = '192.168.10.5'
     }
 
     Porto = @{
         Subnet  = '192.168.20.0/24'
         Gateway = '192.168.20.254'
-        DC03    = '192.168.20.1'
+        SRV01    = '192.168.20.1'
     }
 
     Faro  = @{ Subnet = '192.168.30.0/24' }

@@ -1,5 +1,5 @@
 ﻿<#
-    Máquina : DC01
+    Máquina : LIS-SRV01
     Lab 1   : Tarefa 10 · primeira GPO: bloquear a linha de comandos
     Ligada à OU Utilizadores (herdada pelos departamentos).
     Não afeta a OU Administradores nem o Administrator (contentor Users).
@@ -27,7 +27,7 @@ Set-GPRegistryValue -Name 'U_Bloquear_CMD' `
 Get-GPO -Name 'U_Bloquear_CMD' | Select-Object DisplayName, GpoStatus
 Get-GPInheritance -Target $alvo
 
-# Verificação (depois de o PC01 estar no domínio), com sessão de marta.lopes no PC01:
+# Verificação (depois de o LIS-PC001 estar no domínio), com sessão de marta.lopes no LIS-PC001:
 #   cmd                     -> "The command prompt has been disabled by your administrator"
 #   gpresult /r /scope user (no PowerShell, já que o cmd está bloqueado)
 #                           -> U_Bloquear_CMD em Applied Group Policy Objects

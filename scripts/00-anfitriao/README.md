@@ -23,21 +23,21 @@ Em qualquer VM: **VM › Settings › Network Adapter › LAN Segment › LAN Se
 
 | VM | Sistema convidado | RAM | vCPU | Disco | Rede |
 | --- | --- | --- | --- | --- | --- |
-| DC01 | Windows Server 2025 | 4 GB | 2 | 80 GB | LAN |
-| DC02 | Windows Server 2025 | 2 GB | 2 | 60 GB | LAN |
-| PC01 | Windows 11 x64 | 4 GB | 2 | 80 GB | LAN |
+| LIS-SRV01 | Windows Server 2025 | 4 GB | 2 | 80 GB | LAN |
+| LIS-SRV02 | Windows Server 2025 | 2 GB | 2 | 60 GB | LAN |
+| LIS-PC001 | Windows 11 x64 | 4 GB | 2 | 80 GB | LAN |
 
 Em todas: **Options › Advanced › Firmware type: UEFI** com **Secure Boot** ativo.
 
-No PC01, o Windows 11 exige TPM: **Options › Access Control › Encrypt** e depois **Hardware › Add › Trusted Platform Module**.
+No LIS-PC001, o Windows 11 exige TPM: **Options › Access Control › Encrypt** e depois **Hardware › Add › Trusted Platform Module**.
 
 ## 4. Instalação do Windows Server
 
-- DC01: **Windows Server 2025 Standard Evaluation (Desktop Experience)**.
-- DC02: **Windows Server 2025 Standard Evaluation**, sem "(Desktop Experience)" = Server Core. Não se converte depois.
+- LIS-SRV01: **Windows Server 2025 Standard Evaluation (Desktop Experience)**.
+- LIS-SRV02: **Windows Server 2025 Standard Evaluation**, sem "(Desktop Experience)" = Server Core. Não se converte depois.
 - Instalação **Custom**, disco vazio, password forte para o Administrator.
 
 ## 5. Snapshots
 
-Um por tarefa, com o nome da tarefa: `DC01-T4-base`, `DC01-T5-floresta`, `DC01-T7`, `DC02-T7`, `PC01-T11-dominio`, `Lab1-final`.
+Um por tarefa, com o nome da tarefa: `LIS-SRV01-T4-base`, `LIS-SRV01-T5-floresta`, `LIS-SRV01-T7`, `LIS-SRV02-T7`, `LIS-PC001-T11-dominio`, `Lab1-final`.
 Nos DCs, repor sempre os snapshots de todos em conjunto.

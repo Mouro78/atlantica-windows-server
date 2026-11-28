@@ -1,5 +1,5 @@
 ﻿<#
-    Máquina : DC01
+    Máquina : LIS-SRV01
     Lab 1   : Tarefa 9 · grupos segundo AGDLP
               Contas -> Grupos Globais -> grupos Domain Local -> Permissões
     Só os grupos DL_ recebem permissões nas partilhas (Fase 5).
@@ -25,8 +25,8 @@ New-GrupoSeNaoExistir 'GG_Helpdesk' Global 'Contas adm.* da equipa de suporte'
 
 # Grupos domain local: recursos (uma partilha por departamento, leitura e escrita).
 foreach ($d in $departamentos) {
-    New-GrupoSeNaoExistir "DL_Partilha_${d}_RW" DomainLocal "Modificar em \\FS01\$d"
-    New-GrupoSeNaoExistir "DL_Partilha_${d}_RO" DomainLocal "Ler em \\FS01\$d"
+    New-GrupoSeNaoExistir "DL_Partilha_${d}_RW" DomainLocal "Modificar em \\LIS-SRV03\$d"
+    New-GrupoSeNaoExistir "DL_Partilha_${d}_RO" DomainLocal "Ler em \\LIS-SRV03\$d"
 }
 
 # G -> DL: cada departamento escreve na sua partilha.
