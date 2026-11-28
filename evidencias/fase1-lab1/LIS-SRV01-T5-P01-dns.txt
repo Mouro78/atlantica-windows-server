@@ -50,3 +50,21 @@ Address:  192.168.10.1
 PS> Resolve-DnsName atlantica.pt
 Name          Type  TTL  Section  IPAddress
 atlantica.pt  A     600  Answer   192.168.10.1
+
+===== LIS-SRV01 · 2026-11-28 21:38 · Tarefa 5 · SYSVOL (aviso DFSREvent do dcdiag) =====
+
+PS> net share
+NETLOGON     C:\WINDOWS\SYSVOL\sysvol\atlantica.pt\SCRIPTS   Logon server share
+SYSVOL       C:\WINDOWS\SYSVOL\sysvol                        Logon server share
+
+PS> Get-WinEvent -LogName "DFS Replication" -MaxEvents 10
+28/11/2026 21:36:32 6018 Information
+28/11/2026 21:31:31 4602 Information   <- SYSVOL inicializada
+28/11/2026 21:31:31 1210 Information
+28/11/2026 21:31:31 6016 Warning       <- aviso no primeiro arranque (origem do DFSREvent)
+28/11/2026 21:31:19 8000 Information
+28/11/2026 21:31:19 1206 Information
+28/11/2026 21:31:06 6102 Information
+28/11/2026 21:31:04 1314 Information
+28/11/2026 21:31:04 1004 Information
+28/11/2026 21:31:04 1002 Information
