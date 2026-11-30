@@ -1,0 +1,84 @@
+# Diário da Fase 1 (Lab 1): domínio e dois controladores
+
+Registo do que se fez, porquê, e como se provou que ficou bem. Serve de base às secções de implementação e testes do relatório.
+
+| Data | Sessão |
+| --- | --- |
+| 2026-11-28 | Tarefas 1 a 6 (até à adesão do LIS-SRV02) |
+| 2026-11-30 | VMware Tools no LIS-SRV02, Tarefa 7 |
+
+## Tarefas 1 a 3 · Preparar o VMware e instalar o LIS-SRV01
+
+- VM com firmware UEFI e Secure Boot, ligada ao LAN Segment `LAN`, uma rede isolada só para o laboratório que não toca na rede real.
+- Windows Server 2025 com Desktop Experience (decisão D3): é o único servidor com interface gráfica, para usar as consolas nas primeiras fases.
+- VMware Tools instaladas (copiar/colar, drivers, desempenho).
+
+## Tarefa 4 · Configuração base do LIS-SRV01
+
+- Nome `LIS-SRV01`: convenção neutra `<site>-<tipo>-<número>` (decisão D11), para o nome não revelar que é um DC.
+- IP fixo 192.168.10.1/24, gateway 192.168.10.254 (futuro ATL-FW01) e DNS 192.168.10.1. Um DC nunca usa DHCP: se o IP mudasse, os clientes deixavam de o encontrar.
+- Evidência: `evidencias/fase1-lab1/LIS-SRV01-T4-ipconfig.png`
+
+## Tarefa 5 · Criar a floresta `atlantica.pt`
+
+- Instalação do AD DS e promoção do LIS-SRV01 a primeiro DC de uma floresta nova, com DNS e nível funcional Windows Server 2025.
+- A palavra-passe DSRM (Directory Services Restore Mode) serve para arrancar o servidor em modo de recuperação do AD.
+- Script gerado pelo assistente guardado em `evidencias/fase1-lab1/LIS-SRV01-T5-view-script.ps1`.
+- **P01:** depois da promoção, o `nslookup` respondia "UnKnown ::1". O assistente tinha posto o DNS em loopback IPv4 e IPv6, e não havia zona inversa. Corrigido o DNS, removido o `::1` e criada a zona inversa 192.168.10.0/24. Ver `docs/problemas.md`.
+- O `dcdiag` mostrou um aviso DFSR (evento 6016) no primeiro arranque. É esperado: os eventos 4602/6018 confirmaram depois a inicialização do SYSVOL, e as partilhas SYSVOL e NETLOGON existem.
+- Evidências: `LIS-SRV01-T5-P01-dns.txt`, `LIS-SRV01-T5-zona-inversa.png`
+
+## Tarefa 6 · Juntar o LIS-SRV02 ao domínio
+
+- Windows Server 2025 em Server Core (decisão D2): menos componentes, menos atualizações, menor superfície de ataque e menos RAM.
+- Rede configurada no `sconfig`: IP 192.168.10.2/24, gateway 192.168.10.254, DNS 192.168.10.1. O DNS tem de apontar para o DC, porque é por DNS (registos SRV) que um servidor encontra o domínio.
+- Testes antes da adesão, para separar problemas de rede de problemas de credenciais:
+  - `Test-NetConnection 192.168.10.1 -Port 389` → `TcpTestSucceeded : True` (LDAP acessível)
+  - `nslookup atlantica.pt` → 192.168.10.1
+- Adesão e mudança de nome num só passo:
+  ```powershell
+  Add-Computer -DomainName atlantica.pt -NewName LIS-SRV02 -Credential ATLANTICA\Administrator -Restart
+  ```
+- **P02:** a primeira tentativa falhou com "The user name or password is incorrect" porque a conta foi escrita como `Administrador`.
+- **P03:** as VMware Tools não ficavam instaladas no Server Core. Somaram-se três causas: VM desligada a meio da instalação, um erro de escrita no parâmetro (`/v"qn`) e o ISO do Windows montado na drive em vez do das Tools. Resolvido com:
+  ```powershell
+  Start-Process D:\setup.exe -ArgumentList '/s /v"/qn REBOOT=R"' -Wait
+  ```
+- Confirmação: o `sconfig` mostra `Domain: atlantica.pt` e o ADUC do LIS-SRV01 mostra o LIS-SRV02 em Computers.
+- Evidências: `LIS-SRV02-T6-sconfig-rede.png`, `LIS-SRV02-T6-testes-antes-adesao.png`, `LIS-SRV02-T6-erro-credencial.png`, `LIS-SRV02-T6-sconfig-dominio.png`, `LIS-SRV01-T6-ADUC-LIS-SRV02.png`, `LIS-SRV02-T6-P03-*.png`
+
+## Tarefa 7 · Promover o LIS-SRV02 a segundo DC
+
+```powershell
+Install-WindowsFeature AD-Domain-Services -IncludeManagementTools
+Install-ADDSDomainController -DomainName atlantica.pt -InstallDns -Credential (Get-Credential ATLANTICA\Administrator)
+```
+
+- O primeiro comando só instala os componentes. O segundo junta o servidor ao domínio que já existe (não cria floresta nova), com DNS e, por omissão, Global Catalog (decisão D4).
+- Como a zona DNS está integrada no AD, o LIS-SRV02 recebe-a por replicação, sem transferências de zona.
+
+### Provas (requisito obrigatório "2 DCs com replicação validada")
+
+| Teste | Resultado | Evidência |
+| --- | --- | --- |
+| `Get-ADDomainController -Filter *` | LIS-SRV01 e LIS-SRV02, ambos `IsGlobalCatalog True` | `LIS-SRV02-T7-1-dois-DCs.png` |
+| `Get-Service NTDS, DNS, Netlogon, ADWS, KDC` | Todos `Running` | `LIS-SRV02-T7-2-servicos.png` |
+| `net share` | SYSVOL e NETLOGON partilhados (SYSVOL replicado do LIS-SRV01) | `LIS-SRV02-T7-3-net-share.png` |
+| `repadmin /replsummary` | 0 falhas em 5, nos dois sentidos | `LIS-SRV02-T7-4-replsummary.png` |
+| ADUC › Domain Controllers | Os dois DCs, tipo GC | `LIS-SRV01-T7-ADUC-Domain-Controllers.png` |
+
+### DNS cruzado (decisão D5)
+
+Cada DC pergunta primeiro ao parceiro e depois a si próprio, para não ficar isolado a resolver só para si depois de um arranque. O `::1` que a promoção coloca no IPv6 foi removido (mesma causa do P01).
+
+| DC | DNS IPv4 | DNS IPv6 | Evidência |
+| --- | --- | --- | --- |
+| LIS-SRV01 | 192.168.10.2, 127.0.0.1 | (vazio) | `LIS-SRV01-T7-DNS-cruzado.png` |
+| LIS-SRV02 | 192.168.10.1, 127.0.0.1 | (vazio) | `LIS-SRV02-T7-DNS-cruzado.png` |
+
+## O que falta na Fase 1
+
+- [ ] Snapshots conjuntos `LIS-SRV01-T7-dois-DCs` e `LIS-SRV02-T7-dois-DCs`
+- [ ] Tarefa 8 · Funções FSMO (consultar e transferir o PDC Emulator)
+- [ ] Tarefas 9 a 12 · LIS-PC001, OUs, grupos AGDLP, utilizadores e GPO
+- [ ] Desafio final · desligar um DC e provar que o domínio continua a funcionar
