@@ -19,6 +19,23 @@ Formato: **problema → diagnóstico → causa → solução**, com o servidor i
 
 <!-- Novos problemas a partir daqui, o mais recente em cima. -->
 
+### P03 · VMware Tools não ficam instaladas no Server Core
+
+- **Data e máquina:** 2026-11-28 a 2026-11-30 · LIS-SRV02
+- **Problema:** sem VMware Tools não é possível colar comandos na consola do Server Core. A instalação silenciosa (`D:\setup.exe /s /v"/qn REBOOT=R"`) devolvia o prompt de imediato e `Get-Service VMTools` respondia "Cannot find any service with service name 'VMTools'". Numa das tentativas abriu-se a janela "Windows Server Setup – An unknown command-line option [/s] was specified".
+- **Diagnóstico:**
+  - `Get-Process setup*,msiexec` mostrou o instalador a correr na primeira tentativa, mas a VM foi desligada antes de terminar.
+  - `dir D:\` confirmou o conteúdo do CD (`VMwareToolsUpgrader.exe`, `setup.exe`).
+  - A janela "Windows Server Setup" mostrou que o `setup.exe` executado era o do ISO do Windows Server e não o das Tools.
+- **Causa:** três fatores somados: (1) sem `-Wait`, não se sabe quando a instalação termina, e desligar a VM a meio deixou-a incompleta; (2) um erro de escrita no parâmetro (`/v"qn` em vez de `/v"/qn`) fez o instalador terminar logo; (3) o VMware voltou a ligar o ISO do Windows Server à drive D:, que também tem um `setup.exe`.
+- **Solução:** montar de novo o CD (VM › Install VMware Tools), confirmar o conteúdo da drive e correr a instalação à espera do fim:
+  ```powershell
+  Start-Process D:\setup.exe -ArgumentList '/s /v"/qn REBOOT=R"' -Wait
+  Get-Service VMTools
+  ```
+  Confirmação: `VMTools` em estado `Running`. Lição: antes de correr um `setup.exe` a partir de um CD, confirmar qual o ISO montado (`Get-Volume | Where-Object DriveType -eq 'CD-ROM'`).
+- **Evidência:** `evidencias/fase1-lab1/LIS-SRV02-T6-P03-setup-errado.png`, `evidencias/fase1-lab1/LIS-SRV02-T6-P03-vmtools-running.png`
+
 ### P02 · Add-Computer falha com "The user name or password is incorrect"
 
 - **Data e máquina:** 2026-11-28 · LIS-SRV02
