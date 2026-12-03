@@ -6,7 +6,7 @@ Registo do que se fez, porquê, e como se provou que ficou bem. Serve de base à
 | --- | --- |
 | 2026-11-28 | Tarefas 1 a 6 (até à adesão do LIS-SRV02) |
 | 2026-11-30 | VMware Tools no LIS-SRV02, Tarefa 7 |
-| 2026-12-03 | Snapshots T7, Tarefa 8 |
+| 2026-12-03 | Snapshots T7, Tarefas 8 a 10 |
 
 ## Tarefas 1 a 3 · Preparar o VMware e instalar o LIS-SRV01
 
@@ -102,9 +102,36 @@ netdom query fsmo
 - O PDC fica no LIS-SRV01 porque é a fonte de hora do domínio, que mais tarde se aponta para NTP externo.
 - Evidências: `LIS-SRV01-T8-FSMO-PDC-no-SRV02.png`, `LIS-SRV01-T8-FSMO-completo.png`
 
+## Tarefa 9 · Objetos: OUs, grupos AGDLP e utilizadores
+
+```powershell
+.\01-estrutura-OU.ps1     # OU raiz ATLANTICA e sub-OU; redircmp para OU=Lisboa,OU=Computadores
+.\02-grupos-AGDLP.ps1     # GG_<departamento> (Global) e DL_Partilha_<departamento>_RW/RO (Domain Local)
+.\03-utilizadores.ps1     # 5 utilizadores fictícios a partir de utilizadores.csv
+```
+
+- Uma OU raiz própria separa os nossos objetos dos contentores de origem (Users, Computers), que não aceitam GPO.
+- O `redircmp` envia os computadores novos para `OU=Lisboa,OU=Computadores`, onde as GPO se aplicam.
+- AGDLP (decisão D6): contas → grupos globais (pessoas) → grupos domain local (recursos) → permissões. Só os DL_ recebem permissões nas partilhas (Fase 5).
+- Utilizadores com `ChangePasswordAtLogon`: o administrador nunca conhece a password final.
+- Verificação do guião: `Get-ADGroupMember DL_Partilha_Operacoes_RW -Recursive` devolve marta.lopes e bruno.matias.
+- As contas `adm0-` e o GG_Suporte ficam para o Lab 2 (tarefas 7 e 8).
+- Evidências: `LIS-SRV01-T9-1-OUs-redircmp.png`, `LIS-SRV01-T9-2-grupos-AGDLP.txt`, `LIS-SRV01-T9-3-utilizadores-AGDLP.png`
+
+## Tarefa 10 · Primeira GPO
+
+- **Default Domain Policy** consultada: histórico 24, idade máxima 42 dias, comprimento mínimo 7, complexidade ativa, **limiar de bloqueio 0 (nunca bloqueia)**. Fica como melhoria para a fase de segurança (comprimento ≥ 14, bloqueio de contas), também para demonstrar o evento 4740.
+- GPO **U_Bloquear_CMD** ligada só à OU Utilizadores, `DisableCMD = 2` (bloqueia o cmd, permite scripts de logon), parte de computador desligada (`ComputerSettingsDisabled`).
+- `Get-GPInheritance` na OU Utilizadores: `U_Bloquear_CMD` + `Default Domain Policy` herdada.
+- Verificação no LIS-PC001 como marta.lopes: depois da Tarefa 11.
+- Evidências: `LIS-SRV01-T10-1-Default-Domain-Policy.png`, `LIS-SRV01-T10-2-GPO-U_Bloquear_CMD.png`
+
 ## O que falta na Fase 1
 
 - [x] Snapshots conjuntos `LIS-SRV01-T7-dois-DCs` e `LIS-SRV02-T7-dois-DCs`
 - [x] Tarefa 8 · Funções FSMO (consultar e transferir o PDC Emulator)
-- [ ] Tarefas 9 a 12 · LIS-PC001, OUs, grupos AGDLP, utilizadores e GPO
+- [x] Tarefa 9 · OUs, grupos AGDLP e utilizadores
+- [x] Tarefa 10 · GPO U_Bloquear_CMD (falta a verificação no LIS-PC001)
+- [ ] Tarefa 11 · LIS-PC001 no domínio
+- [ ] Tarefa 12 · Internet, WAC e RSAT
 - [ ] Desafio final · desligar um DC e provar que o domínio continua a funcionar
