@@ -34,7 +34,7 @@ Formato: **problema → diagnóstico → causa → solução**, com o servidor i
   Get-TimeZone; Get-Date
   ```
   O fuso ficou também nos scripts de base (`Config.psd1` → `TimeZone`), para as próximas VMs. Quando o ATL-FW01 der acesso à internet, o PDC (LIS-SRV01) passa a sincronizar com NTP externo (`w32tm /config /manualpeerlist:pool.ntp.org /syncfromflags:manual /reliable:yes /update`).
-- **Evidência:** `evidencias/fase1-lab1/LIS-SRV01-P04-fuso-horario-antes.png`
+- **Evidência:** `evidencias/fase1-lab1/LIS-SRV01-P04-fuso-horario-antes.png`, `evidencias/fase1-lab1/LIS-SRV01-P04-fuso-horario-depois.png`
 
 ### P03 · VMware Tools não ficam instaladas no Server Core
 
