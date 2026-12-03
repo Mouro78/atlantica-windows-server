@@ -16,11 +16,12 @@
 | ATL-FW01 | OPNsense | WAN: DHCP (NAT) · 192.168.10.254 · 192.168.20.254 | — | 2 GB | 2 | 20 GB | NAT + LAN + LAN-PORTO |
 | LIS-SRV01 | WS 2025 Desktop Experience | 192.168.10.1 | 192.168.10.2 · 127.0.0.1 | 4 GB | 2 | 80 GB | LAN |
 | LIS-SRV02 | WS 2025 Server Core | 192.168.10.2 | 192.168.10.1 · 127.0.0.1 | 2 GB | 2 | 60 GB | LAN |
+| LUF-SRV01 | WS 2025 Desktop Experience (floresta `lusofrota.pt`) | 192.168.10.4 | 127.0.0.1 | 2 GB | 2 | 60 GB | LAN |
 | LIS-SRV03 | WS 2025 Server Core | 192.168.10.5 | 192.168.10.1 · 192.168.10.2 | 3 GB | 2 | 60 GB + 40 GB dados | LAN |
 | LIS-PC001 | Windows 11 Enterprise | 192.168.10.3 | 192.168.10.1 · 192.168.10.2 | 4 GB | 2 | 80 GB | LAN (+ NAT temporária no Lab 1) |
 | POR-SRV01 | WS 2025 Server Core | 192.168.20.1 | 192.168.10.1 · 127.0.0.1 | 2 GB | 2 | 60 GB | LAN-PORTO |
 
-Total de RAM: cerca de 17 GB, num anfitrião com 32 GB.
+Total de RAM: cerca de 19 GB, num anfitrião com 32 GB.
 
 ## Redes no VMware Workstation Pro
 
