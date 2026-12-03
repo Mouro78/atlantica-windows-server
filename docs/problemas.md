@@ -19,6 +19,23 @@ Formato: **problema → diagnóstico → causa → solução**, com o servidor i
 
 <!-- Novos problemas a partir daqui, o mais recente em cima. -->
 
+### P04 · Horas das evidências desfasadas 8 horas (fuso horário do Pacífico)
+
+- **Data e máquina:** 2026-12-03 · LIS-SRV01 e LIS-SRV02
+- **Problema:** a GPO U_Bloquear_CMD ficou com `CreationTime 03/12/2026 15:09`, quando em Lisboa eram 23:09. As horas nos logs e nas evidências não batiam com a hora real.
+- **Diagnóstico:**
+  - `Get-TimeZone` → `Pacific Standard Time (UTC-08:00)`.
+  - `Get-Date` → 15:11, que em UTC-8 corresponde às 23:11 UTC, a hora certa de Lisboa. O relógio estava certo; só o fuso estava errado.
+  - `w32tm /query /status` → `Source: Local CMOS Clock`, `Stratum 1`. O LIS-SRV01, que é o PDC Emulator, usa o relógio local como referência: sem internet, não há fonte NTP externa.
+- **Causa:** o Windows Server instala-se com o fuso `Pacific Standard Time` por omissão, e na instalação não se escolheu Lisboa. O Kerberos usa UTC, por isso o AD funcionava; o erro afetava só a leitura das horas.
+- **Solução:**
+  ```powershell
+  Set-TimeZone -Id "GMT Standard Time"   # em cada máquina
+  Get-TimeZone; Get-Date
+  ```
+  O fuso ficou também nos scripts de base (`Config.psd1` → `TimeZone`), para as próximas VMs. Quando o ATL-FW01 der acesso à internet, o PDC (LIS-SRV01) passa a sincronizar com NTP externo (`w32tm /config /manualpeerlist:pool.ntp.org /syncfromflags:manual /reliable:yes /update`).
+- **Evidência:** `evidencias/fase1-lab1/LIS-SRV01-P04-fuso-horario-antes.png`
+
 ### P03 · VMware Tools não ficam instaladas no Server Core
 
 - **Data e máquina:** 2026-11-28 a 2026-11-30 · LIS-SRV02

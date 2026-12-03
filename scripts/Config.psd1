@@ -7,6 +7,9 @@
     RootOU        = 'ATLANTICA'
 
     # No VMware a placa chama-se Ethernet0; no Hyper-V seria Ethernet.
+    # Fuso horário de Lisboa (o Windows instala-se em Pacific Standard Time). Ver P04.
+    TimeZone       = 'GMT Standard Time'
+
     InterfaceAlias = 'Ethernet0'
     PrefixLength   = 24
 

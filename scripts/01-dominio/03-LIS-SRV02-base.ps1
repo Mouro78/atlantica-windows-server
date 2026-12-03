@@ -5,6 +5,9 @@
 #Requires -RunAsAdministrator
 $cfg = Import-PowerShellDataFile "$PSScriptRoot\..\Config.psd1"
 
+# Fuso horário de Lisboa antes de tudo (ver P04).
+Set-TimeZone -Id $cfg.TimeZone
+
 New-NetIPAddress -InterfaceAlias $cfg.InterfaceAlias `
     -IPAddress $cfg.Lisboa.SRV02 -PrefixLength $cfg.PrefixLength `
     -DefaultGateway $cfg.Lisboa.Gateway
