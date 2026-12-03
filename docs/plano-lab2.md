@@ -36,6 +36,13 @@ Adaptação do guião do Laboratório 2 (Aula 2) ao cenário da Atlântica Logí
 | 13 | C | Reciclagem do AD: apagar e restaurar um utilizador | LIS-SRV01 |
 | — | — | Desafio final: um colega avaria a confiança (DNS, DC ou permissão) | todas |
 
+## Extras opcionais da Aula 2
+
+| Extra | O que fazer | Porquê |
+| --- | --- | --- |
+| **ntdsutil · partição de aplicação** (slide 43, "opcional no laboratório") | No LIS-SRV01: `ntdsutil` › `partition management` › `connections` › `connect to server LIS-SRV01.atlantica.pt` › `quit` › `list` › `create nc dc=AppAtlantica,dc=atlantica,dc=pt LIS-SRV01.atlantica.pt` › `list` (passa de 5 para 6 contextos). | Mostra as partições do AD e os contextos do ntdsutil. |
+| **ntdsutil · IFM** | Gerar um *Install From Media* no LIS-SRV01 e usá-lo para promover o POR-SRV01 (Fase 6). | A filial não tem de replicar a base de dados inteira pela ligação entre sites. |
+
 ## Requisitos e cuidados
 
 - **Lab 1 concluído** antes de começar (OU, utilizadores, LIS-PC001 no domínio com RSAT).
