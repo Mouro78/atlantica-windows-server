@@ -6,6 +6,7 @@ Registo do que se fez, porquê, e como se provou que ficou bem. Serve de base à
 | --- | --- |
 | 2026-11-28 | Tarefas 1 a 6 (até à adesão do LIS-SRV02) |
 | 2026-11-30 | VMware Tools no LIS-SRV02, Tarefa 7 |
+| 2026-12-03 | Snapshots T7, Tarefa 8 |
 
 ## Tarefas 1 a 3 · Preparar o VMware e instalar o LIS-SRV01
 
@@ -76,9 +77,34 @@ Cada DC pergunta primeiro ao parceiro e depois a si próprio, para não ficar is
 | LIS-SRV01 | 192.168.10.2, 127.0.0.1 | (vazio) | `LIS-SRV01-T7-DNS-cruzado.png` |
 | LIS-SRV02 | 192.168.10.1, 127.0.0.1 | (vazio) | `LIS-SRV02-T7-DNS-cruzado.png` |
 
+## Tarefa 8 · Funções FSMO
+
+Cinco operações que só um DC de cada vez pode fazer, para evitar conflitos:
+
+| Função | Âmbito | Para que serve |
+| --- | --- | --- |
+| Schema Master | floresta | alterar o esquema do AD |
+| Domain Naming Master | floresta | adicionar ou remover domínios |
+| PDC Emulator | domínio | hora do domínio, palavras-passe, bloqueios de conta, edição de GPOs |
+| RID Master | domínio | distribuir blocos de identificadores (RID) aos DCs |
+| Infrastructure Master | domínio | referências a objetos de outros domínios |
+
+```powershell
+netdom query fsmo
+Move-ADDirectoryServerOperationMasterRole -Identity LIS-SRV02 -OperationMasterRole PDCEmulator -Confirm:$false
+netdom query fsmo
+Move-ADDirectoryServerOperationMasterRole -Identity LIS-SRV01 -OperationMasterRole PDCEmulator -Confirm:$false
+netdom query fsmo
+```
+
+- Estado inicial: as cinco funções no LIS-SRV01, por ser o primeiro DC.
+- O PDC Emulator passou para o LIS-SRV02 e voltou ao LIS-SRV01. Foi uma **transferência** (os dois DCs ligados combinam a passagem); um **seize** só se usa quando o detentor nunca vai voltar.
+- O PDC fica no LIS-SRV01 porque é a fonte de hora do domínio, que mais tarde se aponta para NTP externo.
+- Evidências: `LIS-SRV01-T8-FSMO-PDC-no-SRV02.png`, `LIS-SRV01-T8-FSMO-completo.png`
+
 ## O que falta na Fase 1
 
-- [ ] Snapshots conjuntos `LIS-SRV01-T7-dois-DCs` e `LIS-SRV02-T7-dois-DCs`
-- [ ] Tarefa 8 · Funções FSMO (consultar e transferir o PDC Emulator)
+- [x] Snapshots conjuntos `LIS-SRV01-T7-dois-DCs` e `LIS-SRV02-T7-dois-DCs`
+- [x] Tarefa 8 · Funções FSMO (consultar e transferir o PDC Emulator)
 - [ ] Tarefas 9 a 12 · LIS-PC001, OUs, grupos AGDLP, utilizadores e GPO
 - [ ] Desafio final · desligar um DC e provar que o domínio continua a funcionar
