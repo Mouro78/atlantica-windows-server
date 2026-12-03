@@ -12,6 +12,26 @@ Tabela de consulta para quando a replicação ou a autenticação falham. Base: 
 4. Corrigir, forçar a replicação (`repadmin /syncall <DC> /AdeP`) e validar outra vez com o `replsummary`.
 5. Registar em `docs/problemas.md` (problema → diagnóstico → causa → solução).
 
+## repadmin e dcdiag
+
+| repadmin | Para quê |
+| --- | --- |
+| `/replsummary` | Resumo de todos os DCs. Começar aqui. |
+| `/showrepl LIS-SRV01 /errorsonly` | Só os parceiros com erro. |
+| `/syncall LIS-SRV01 /AdeP` | Forçar a replicação: todas as partições (A), por nome (d), entre sites (e), em push (P). |
+| `/replicate LIS-SRV02 LIS-SRV01 "DC=atlantica,DC=pt"` | Só uma partição: destino, origem, contexto. |
+| `/queue` · `/kcc` | Fila pendente · recalcular a topologia. |
+| `/showobjmeta LIS-SRV01 "<DN>"` | Quem alterou cada atributo, e quando. |
+
+| dcdiag | Para quê |
+| --- | --- |
+| `/q` | Só os erros. |
+| `/test:dns /v` | Saúde DNS do DC, detalhada. |
+| `/test:replications` | Falhas e atrasos de replicação. |
+| `/e /q` | Todos os DCs da floresta. |
+| `/v /f:LIS-SRV01-dcdiag.txt` | Detalhado, para ficheiro (evidência para o relatório). |
+| `/fix` | Só corrige o SPN da conta do DC. |
+
 ## Erros de replicação
 
 | Erro | Causa provável | Primeiro passo | No projeto |
