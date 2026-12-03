@@ -30,6 +30,6 @@ Cada decisão tem o porquê. Esta lista cresce ao longo do projeto e alimenta a 
 | D6 | Grupos segundo AGDLP | Permissões diretas a utilizadores | Quem entra ou sai de um departamento muda só o grupo global; o recurso nunca é tocado. |
 | D7 | OPNsense como ATL-FW01 | RRAS em Windows Server | Firewall com regras entre sites, acesso à internet controlado, relay DHCP. Substitui a placa NAT temporária do Lab 1. |
 | D8 | DHCP e DNS nos servidores Windows, não no OPNsense | DHCP no OPNsense | DHCP com failover e DNS integrado no AD são requisitos avaliados. |
-| D9 | Contas administrativas separadas (`adm.*`) | Uma conta por pessoa | A conta do dia a dia (email, browser) nunca tem privilégios de administração. |
+| D9 | Contas administrativas separadas por nível: `marta.lopes` (dia a dia), `adm1-marta.lopes` (servidores), `adm0-marta.lopes` (DCs, em Protected Users) | Uma conta por pessoa | Modelo de níveis da Aula 2: as credenciais nunca descem de nível, e a conta do dia a dia (email, browser) nunca tem privilégios de administração. |
 | D10 | Um DC só no Porto; Faro e Évora só como sites | Um DC por filial | Uma filial chega para provar a replicação entre sites e poupa RAM no anfitrião (32 GB). |
 | D11 | Nomes neutros `<site>-<tipo>-<número>` (LIS-SRV01, LIS-PC001, ATL-FW01) | Nomes por função (DC01, FS01) | Indicação do professor: o nome não deve revelar o que atacar. A função fica na documentação e no campo Description do AD. Limite assumido: os DCs continuam visíveis pelos registos SRV do DNS. |

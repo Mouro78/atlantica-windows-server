@@ -21,7 +21,7 @@ $departamentos = 'Direcao', 'Operacoes', 'Financeiro', 'Comercial'
 foreach ($d in $departamentos) {
     New-GrupoSeNaoExistir "GG_$d" Global "Pessoas do departamento $d"
 }
-New-GrupoSeNaoExistir 'GG_Helpdesk' Global 'Contas adm.* da equipa de suporte'
+# O GG_Suporte (delegação) e as contas adm0-* criam-se no Lab 2 (tarefas 7 e 8).
 
 # Grupos domain local: recursos (uma partilha por departamento, leitura e escrita).
 foreach ($d in $departamentos) {

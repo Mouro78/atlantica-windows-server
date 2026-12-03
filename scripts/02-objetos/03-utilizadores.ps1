@@ -13,7 +13,7 @@ Import-Csv "$PSScriptRoot\utilizadores.csv" | ForEach-Object {
           else { "OU=$($_.OU),OU=Utilizadores,$raiz" }
 
     if (-not (Get-ADUser -Filter "SamAccountName -eq '$($_.Login)'")) {
-        $nomeVisivel = if ($_.Login -like 'adm.*') { "$($_.Nome) $($_.Apelido) (admin)" }
+        $nomeVisivel = if ($_.Login -like 'adm*-*') { "$($_.Nome) $($_.Apelido) (admin)" }
                        else { "$($_.Nome) $($_.Apelido)" }
         New-ADUser -Name $nomeVisivel `
             -GivenName $_.Nome -Surname $_.Apelido `
