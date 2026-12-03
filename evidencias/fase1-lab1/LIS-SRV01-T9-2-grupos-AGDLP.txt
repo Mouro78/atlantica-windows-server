@@ -1,0 +1,29 @@
+LIS-SRV01 · Lab 1 Tarefa 9 · 2026-12-03
+PS \\vmware-host\Shared Folders\scripts\02-objetos> .\02-grupos-AGDLP.ps1
+Criado: GG_Direcao (Global)
+Criado: GG_Operacoes (Global)
+Criado: GG_Financeiro (Global)
+Criado: GG_Comercial (Global)
+Criado: DL_Partilha_Direcao_RW (DomainLocal)
+Criado: DL_Partilha_Direcao_RO (DomainLocal)
+Criado: DL_Partilha_Operacoes_RW (DomainLocal)
+Criado: DL_Partilha_Operacoes_RO (DomainLocal)
+Criado: DL_Partilha_Financeiro_RW (DomainLocal)
+Criado: DL_Partilha_Financeiro_RO (DomainLocal)
+Criado: DL_Partilha_Comercial_RW (DomainLocal)
+Criado: DL_Partilha_Comercial_RO (DomainLocal)
+
+Name                       GroupScope
+----                       ----------
+DL_Partilha_Comercial_RO  DomainLocal
+DL_Partilha_Comercial_RW  DomainLocal
+DL_Partilha_Direcao_RO    DomainLocal
+DL_Partilha_Direcao_RW    DomainLocal
+DL_Partilha_Financeiro_RO DomainLocal
+DL_Partilha_Financeiro_RW DomainLocal
+DL_Partilha_Operacoes_RO  DomainLocal
+DL_Partilha_Operacoes_RW  DomainLocal
+GG_Comercial                   Global
+GG_Direcao                     Global
+GG_Financeiro                  Global
+GG_Operacoes                   Global
