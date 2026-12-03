@@ -44,10 +44,21 @@ Adaptação do guião do Laboratório 2 (Aula 2) ao cenário da Atlântica Logí
 - **RAM:** mais 2 GB para o LUF-SRV01. Se faltar, o guião permite desligar o LIS-SRV02 durante a fase A.
 - **Snapshots:** um por tarefa no LUF-SRV01; `Lab2-final` em todas as VMs no fim. A Aula 2 lembra que, em produção, nunca se reverte um DC por snapshot.
 - A **Reciclagem do AD** é irreversível (é o comportamento esperado).
-- **PingCastle** (opcional): relatório de risco do AD, boa evidência para o projeto.
+- **PingCastle** (opcional no guião, incluído no projeto): ver a secção seguinte.
 
 ## Impacto no projeto
 
 - **Decisão D9 revista:** contas por nível (`adm0-`, `adm1-`) em vez de `adm.*`, segundo o modelo de níveis da Aula 2.
 - O **Windows LAPS** e a **delegação** passam de extra a tarefa do guião (requisito obrigatório "contas administrativas separadas + delegação").
 - A floresta parceira e a confiança entram como componente novo da arquitetura e do relatório.
+
+## Medir a segurança do AD (Aula 2, slide 29)
+
+| Ferramenta | No projeto | Como e quando |
+| --- | --- | --- |
+| **PingCastle** | Sim | Correr no LIS-PC001 com uma conta do domínio **duas vezes**: no fim do Lab 1 (antes do endurecimento) e no fim do projeto. A descida da pontuação de risco prova o efeito do LAPS, do Protected Users, da delegação e das GPOs. Os relatórios HTML vão para `evidencias/`. |
+| **Security baselines** (Security Compliance Toolkit) | Sim, parcial | Usar o **Policy Analyzer** para comparar as nossas GPOs com a baseline do Windows Server 2025 e do Windows 11, e importar uma baseline numa GPO de teste ligada à OU Servidores. Fica como evidência e justificação das GPOs. |
+| **BloodHound CE** | Opcional | Mostra os caminhos de ataque até Domain Admin. Exige Docker e mais RAM. Só se sobrar tempo no fim; uma recolha antes e depois da delegação seria uma boa demonstração. |
+| **Defender for Identity** | Não | Exige licenciamento Microsoft 365 E5. Fica referido no relatório como a solução de deteção em produção. |
+
+Regra da aula: estas ferramentas só se usam em ambientes onde há autorização. O laboratório é o nosso e está isolado.
