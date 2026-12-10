@@ -8,9 +8,12 @@ $cfg = Import-PowerShellDataFile "$PSScriptRoot\..\Config.psd1"
 # Fuso horário de Lisboa antes de tudo (ver P04).
 Set-TimeZone -Id $cfg.TimeZone
 
-New-NetIPAddress -InterfaceAlias $cfg.InterfaceAlias `
-    -IPAddress $cfg.Lisboa.PC001 -PrefixLength $cfg.PrefixLength `
-    -DefaultGateway $cfg.Lisboa.Gateway
+# Só cria o IP se ainda não existir (o script pode ser corrido mais do que uma vez).
+if (-not (Get-NetIPAddress -InterfaceAlias $cfg.InterfaceAlias -IPAddress $cfg.Lisboa.PC001 -ErrorAction SilentlyContinue)) {
+    New-NetIPAddress -InterfaceAlias $cfg.InterfaceAlias `
+        -IPAddress $cfg.Lisboa.PC001 -PrefixLength $cfg.PrefixLength `
+        -DefaultGateway $cfg.Lisboa.Gateway
+}
 
 Set-DnsClientServerAddress -InterfaceAlias $cfg.InterfaceAlias `
     -ServerAddresses $cfg.Lisboa.SRV01, $cfg.Lisboa.SRV02
