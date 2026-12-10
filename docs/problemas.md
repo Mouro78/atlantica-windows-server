@@ -29,7 +29,7 @@ Formato: **problema → diagnóstico → causa → solução**, com o servidor i
   - Verificação no VMware: o LIS-SRV01 estava desligado.
 - **Causa:** sem nenhum DC ligado não há servidor DNS para resolver `_ldap._tcp.dc._msdcs.atlantica.pt`, por isso o cliente não encontra o domínio. Agravante: o script tentou aderir enquanto o IP ainda estava em Tentative.
 - **Solução:** ligar o LIS-SRV01 e o LIS-SRV02, confirmar `ping` e `Resolve-DnsName _ldap._tcp.dc._msdcs.atlantica.pt -Type SRV`, e repetir só `Add-Computer -DomainName atlantica.pt -NewName LIS-PC001 -Credential ATLANTICA\Administrator -Restart`. Correr o script inteiro de novo deu "Instance MSFT_NetIPAddress already exists" (o IP já existia). O script foi corrigido: só cria o IP se não existir, espera pelo estado `Preferred` e valida o registo SRV antes de aderir.
-- **Evidência:** (a recolher) output do erro e verificação final do LIS-PC001 no domínio.
+- **Evidência:** `evidencias/fase1-lab1/LIS-PC001-T11-P06-dominio-nao-contactavel.txt`, `evidencias/fase1-lab1/LIS-SRV01-T11-2-PC001-OU-Lisboa.png`
 
 ### P05 · Erro OOBELOCAL ao criar a conta local na instalação do Windows 11
 
@@ -38,7 +38,7 @@ Formato: **problema → diagnóstico → causa → solução**, com o servidor i
 - **Diagnóstico:** erro conhecido do OOBE do Windows 11 ao criar contas locais; costuma ser transitório ou causado por nomes de conta reservados (`admin`, `administrator`, `user`).
 - **Causa:** falha transitória do OOBE (a segunda tentativa funcionou com o mesmo procedimento).
 - **Solução:** "Try again" → voltou o ecrã "Who's going to use this device?" e foi criada a conta `localadmin`. Alternativa, se repetisse: Shift+F10 › `start ms-cxh:localonly`.
-- **Evidência:** capturas do erro e do ecrã seguinte (a guardar).
+- **Evidência:** `evidencias/fase1-lab1/LIS-PC001-T11-P05-OOBELOCAL.png`, `evidencias/fase1-lab1/LIS-PC001-T11-P05-conta-local-depois.png`
 
 ### P04 · Horas das evidências desfasadas 8 horas (fuso horário do Pacífico)
 

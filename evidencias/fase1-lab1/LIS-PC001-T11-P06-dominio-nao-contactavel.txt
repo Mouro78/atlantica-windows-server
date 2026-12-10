@@ -1,0 +1,24 @@
+LIS-PC001 · 2026-12-10 · P06 · output copiado da consola (PowerShell como administrador local)
+
+PS C:\WINDOWS\system32> & "\\vmware-host\Shared Folders\scripts\01-dominio\07-LIS-PC001-dominio.ps1"
+
+IPAddress         : 192.168.10.3
+InterfaceAlias    : Ethernet0
+PrefixOrigin      : Manual
+AddressState      : Tentative
+PolicyStore       : ActiveStore
+(...)
+Add-Computer : Computer 'DESKTOP-1MNAPOB' failed to join domain 'atlantica.pt' from its current workgroup 'WORKGROUP'
+with following error message: The specified domain either does not exist or could not be contacted.
+
+--- diagnóstico ---
+PS C:\WINDOWS\system32> Get-NetIPAddress -InterfaceAlias Ethernet0 -AddressFamily IPv4 | ft IPAddress, AddressState
+IPAddress    AddressState
+192.168.10.3    Preferred
+
+PS C:\WINDOWS\system32> ping 192.168.10.1
+Reply from 192.168.10.3: Destination host unreachable.
+Request timed out.
+Reply from 192.168.10.3: Destination host unreachable.
+
+Causa: LIS-SRV01 desligado. Depois de ligar os DCs, Add-Computer concluído com sucesso.
