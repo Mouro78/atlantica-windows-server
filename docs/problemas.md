@@ -19,6 +19,27 @@ Formato: **problema → diagnóstico → causa → solução**, com o servidor i
 
 <!-- Novos problemas a partir daqui, o mais recente em cima. -->
 
+### P06 · Add-Computer falha com "The specified domain either does not exist or could not be contacted"
+
+- **Data e máquina:** 2026-12-10 · LIS-PC001
+- **Problema:** o script `07-LIS-PC001-dominio.ps1` configurou o IP 192.168.10.3, mas o `Add-Computer` falhou: "Computer 'DESKTOP-1MNAPOB' failed to join domain 'atlantica.pt' from its current workgroup 'WORKGROUP' with following error message: The specified domain either does not exist or could not be contacted." O output mostrava o IP em `AddressState : Tentative`.
+- **Diagnóstico (rede → DNS → AD):**
+  - `Get-NetIPAddress -InterfaceAlias Ethernet0 -AddressFamily IPv4` → `Preferred` (o estado Tentative era só a deteção de IP duplicado nos primeiros segundos).
+  - `ping 192.168.10.1` → "Reply from 192.168.10.3: Destination host unreachable": a resposta vem do próprio PC, ou seja, o pedido ARP não teve resposta (falha na camada 2, não firewall, que daria "Request timed out").
+  - Verificação no VMware: o LIS-SRV01 estava desligado.
+- **Causa:** sem nenhum DC ligado não há servidor DNS para resolver `_ldap._tcp.dc._msdcs.atlantica.pt`, por isso o cliente não encontra o domínio. Agravante: o script tentou aderir enquanto o IP ainda estava em Tentative.
+- **Solução:** ligar o LIS-SRV01 e o LIS-SRV02, confirmar `ping` e `Resolve-DnsName _ldap._tcp.dc._msdcs.atlantica.pt -Type SRV`, e repetir só `Add-Computer -DomainName atlantica.pt -NewName LIS-PC001 -Credential ATLANTICA\Administrator -Restart`. Correr o script inteiro de novo deu "Instance MSFT_NetIPAddress already exists" (o IP já existia). O script foi corrigido: só cria o IP se não existir, espera pelo estado `Preferred` e valida o registo SRV antes de aderir.
+- **Evidência:** (a recolher) output do erro e verificação final do LIS-PC001 no domínio.
+
+### P05 · Erro OOBELOCAL ao criar a conta local na instalação do Windows 11
+
+- **Data e máquina:** 2026-12-10 · LIS-PC001
+- **Problema:** na configuração inicial (OOBE), sem internet (LAN Segment), depois de "I don't have internet" › "Continue with limited setup", apareceu "Something went wrong — But you can try again. OOBELOCAL".
+- **Diagnóstico:** erro conhecido do OOBE do Windows 11 ao criar contas locais; costuma ser transitório ou causado por nomes de conta reservados (`admin`, `administrator`, `user`).
+- **Causa:** falha transitória do OOBE (a segunda tentativa funcionou com o mesmo procedimento).
+- **Solução:** "Try again" → voltou o ecrã "Who's going to use this device?" e foi criada a conta `localadmin`. Alternativa, se repetisse: Shift+F10 › `start ms-cxh:localonly`.
+- **Evidência:** capturas do erro e do ecrã seguinte (a guardar).
+
 ### P04 · Horas das evidências desfasadas 8 horas (fuso horário do Pacífico)
 
 - **Data e máquina:** 2026-12-03 · LIS-SRV01 e LIS-SRV02
