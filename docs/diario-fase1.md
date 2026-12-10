@@ -123,15 +123,26 @@ netdom query fsmo
 - **Default Domain Policy** consultada: histórico 24, idade máxima 42 dias, comprimento mínimo 7, complexidade ativa, **limiar de bloqueio 0 (nunca bloqueia)**. Fica como melhoria para a fase de segurança (comprimento ≥ 14, bloqueio de contas), também para demonstrar o evento 4740.
 - GPO **U_Bloquear_CMD** ligada só à OU Utilizadores, `DisableCMD = 2` (bloqueia o cmd, permite scripts de logon), parte de computador desligada (`ComputerSettingsDisabled`).
 - `Get-GPInheritance` na OU Utilizadores: `U_Bloquear_CMD` + `Default Domain Policy` herdada.
-- Verificação no LIS-PC001 como marta.lopes: depois da Tarefa 11.
+- Verificação no LIS-PC001 como marta.lopes: feita na Tarefa 11 (cmd bloqueado + `gpresult`).
 - Evidências: `LIS-SRV01-T10-1-Default-Domain-Policy.png`, `LIS-SRV01-T10-2-GPO-U_Bloquear_CMD.png`
+
+## Tarefa 11 · LIS-PC001 no domínio
+
+- VM: UEFI + Secure Boot, vTPM (só os ficheiros do TPM cifrados), 1 socket × 2 cores, 4 GB, 80 GB, LAN Segment `LAN`. Instalação offline, sem conta Microsoft (conta local `localadmin`, que o LAPS vai gerir no Lab 2).
+- Sistema: **Windows 11 Enterprise (avaliação) 26H2**, build 26300 (≥ 24H2, requisito do Windows LAPS).
+- Script `07-LIS-PC001-dominio.ps1`: fuso de Lisboa, IP 192.168.10.3/24, DNS = os dois DCs, nome LIS-PC001 e adesão ao domínio.
+- Problemas: **P05** (OOBELOCAL na conta local) e **P06** (domínio não contactável, LIS-SRV01 desligado).
+- `Get-ADComputer LIS-PC001` → `OU=Lisboa,OU=Computadores` (o `redircmp` da Tarefa 9 funcionou).
+- Como `ATLANTICA\marta.lopes`: o cmd mostra "The command prompt has been disabled by your administrator"; `gpresult /r /scope user` lista **U_Bloquear_CMD**, aplicada a partir de LIS-SRV01, e os grupos `GG_Operacoes` → `DL_Partilha_Operacoes_RW` (AGDLP visível no token do utilizador).
+- Nota: `Site Name: N/A` porque ainda não há subnets associadas a sites AD (fica resolvido na fase de sites).
+- Evidências: `LIS-PC001-T11-1-winver-26H2.png`, `LIS-SRV01-T11-2-PC001-OU-Lisboa.png`, `LIS-PC001-T11-3-cmd-bloqueado-marta.png`, `LIS-PC001-T11-4-gpresult-marta.png`
 
 ## O que falta na Fase 1
 
 - [x] Snapshots conjuntos `LIS-SRV01-T7-dois-DCs` e `LIS-SRV02-T7-dois-DCs`
 - [x] Tarefa 8 · Funções FSMO (consultar e transferir o PDC Emulator)
 - [x] Tarefa 9 · OUs, grupos AGDLP e utilizadores
-- [x] Tarefa 10 · GPO U_Bloquear_CMD (falta a verificação no LIS-PC001)
-- [ ] Tarefa 11 · LIS-PC001 no domínio
+- [x] Tarefa 10 · GPO U_Bloquear_CMD (verificada no LIS-PC001)
+- [x] Tarefa 11 · LIS-PC001 no domínio
 - [ ] Tarefa 12 · Internet, WAC e RSAT
 - [ ] Desafio final · desligar um DC e provar que o domínio continua a funcionar
