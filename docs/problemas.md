@@ -19,14 +19,27 @@ Formato: **problema → diagnóstico → causa → solução**, com o servidor i
 
 <!-- Novos problemas a partir daqui, o mais recente em cima. -->
 
-### P07 · LIS-PC001 não arranca depois de uma falha de energia (Automatic Repair)
+### P07 · Falha de energia: LIS-PC001 não arranca e SYSVOL bloqueado nos dois DCs
 
-- **Data e máquina:** 2026-12-13 a 2026-12-17 · LIS-PC001 (anfitrião sem energia)
-- **Problema:** durante a Tarefa 12, a meio da instalação das RSAT (`Add-WindowsCapability`), houve uma falha de energia no PC anfitrião. Ao voltar a ligar a VM, o Windows entrou em ciclo: "Automatic Repair couldn't repair your PC. Log file: C:\WINDOWS\System32\Logfiles\Srt\SrtTrail.txt".
-- **Diagnóstico:** a falha deu-se enquanto o sistema escrevia ficheiros de sistema (componentes das RSAT); o Automatic Repair não conseguiu corrigir o arranque. Os DCs (LIS-SRV01 e LIS-SRV02) arrancaram sem erros.
-- **Causa:** encerramento abrupto da VM durante a escrita de ficheiros do sistema operativo (sem UPS no anfitrião).
-- **Solução:** reposição do snapshot `LIS-PC001-T11-dominio` (tirado no fim da Tarefa 11), seguida da repetição da Tarefa 12. O snapshot repõe também o hardware virtual, por isso a placa NAT teve de ser acrescentada de novo. Lição: snapshot antes de cada instalação longa; numa empresa, UPS e cópias de segurança dos postos (ou postos reinstaláveis por script, como o `07-LIS-PC001-dominio.ps1`).
-- **Evidência:** `evidencias/fase1-lab1/LIS-PC001-T12-P07-automatic-repair.png`
+- **Data e máquina:** 2026-12-13 a 2026-12-17 · LIS-PC001, LIS-SRV01, LIS-SRV02 (anfitrião sem energia)
+- **Problema:**
+  1. Durante a Tarefa 12, a meio da instalação das RSAT, houve uma falha de energia no PC anfitrião. O LIS-PC001 entrou em ciclo "Automatic Repair couldn't repair your PC".
+  2. Nos DCs, `repadmin /replsummary` estava sem falhas, mas `dcdiag /q` falhou em **DFSREvent**, **KccEvent** e **SystemLog** (evento 98: "Volume C: needs to be taken offline to perform a Full Chkdsk").
+- **Diagnóstico:**
+  - KccEvent (21:41): o LIS-SRV01 tentou resolver o LIS-SRV02 antes de este ter o DNS ativo. Passageiro: a replicação AD recuperou sozinha.
+  - Eventos DFSR no LIS-SRV01: 5002 (parceiro inacessível) seguido de 5004 (ligação restabelecida) e **4612** ("initialized SYSVOL … waiting to perform initial replication … with its partner LIS-SRV02").
+  - `Get-CimInstance -Namespace root\microsoftdfs -ClassName DfsrReplicatedFolderInfo` → **State 2 (initial sync) nos dois DCs**: cada um esperava pelo outro.
+  - `Get-ChildItem C:\Windows\SYSVOL\domain\Policies`: o LIS-SRV01 tinha 3 GPO, o LIS-SRV02 só 2. Faltava `{22A71626…}` = **U_Bloquear_CMD** (`Get-GPO U_Bloquear_CMD`), criada a 3 dez. O SYSVOL **já não replicava do SRV01 para o SRV02 antes do corte**; a falha de energia tornou o problema visível.
+  - `Repair-Volume -DriveLetter C -Scan` falhou ("snapshot error … Run an offline scan and fix").
+- **Causa:** encerramento abrupto das VMs (sem UPS no anfitrião), sobre um SYSVOL que já estava dessincronizado. Depois do corte, o DFSR reinicializou o SYSVOL nos dois DCs e nenhum tinha um parceiro em estado Normal para fazer a sincronização inicial.
+- **Solução:**
+  1. LIS-PC001: reposto o snapshot `LIS-PC001-T11-dominio`; Tarefa 12 repetida (a placa NAT foi acrescentada de novo).
+  2. Snapshots dos dois DCs antes de mexer (`LIS-SRV0x-P07-antes-sysvol`).
+  3. Disco do LIS-SRV01: `chkdsk C: /f` agendado + reinício → `Repair-Volume -Scan` = **NoErrorsFound**.
+  4. Sincronização **autoritativa** do SYSVOL a partir do LIS-SRV01 (tem a cópia completa) e não autoritativa no LIS-SRV02, com `scripts/99-reparacao/01-SYSVOL-autoritativo.ps1` (`msDFSR-Enabled`/`msDFSR-Options` com `Set-ADObject`). Eventos: **4114** nos dois (SYSVOL desligado), **4602** no SRV01 (autoritativo), estado final **4 (Normal)** nos dois.
+  5. Confirmação: `net share` com SYSVOL e NETLOGON; `dcdiag /test:sysvolcheck /test:advertising /test:frssysvol` passed; `repadmin /replsummary` 0 falhas.
+- **Lições:** snapshot antes de cada instalação longa; verificar o SYSVOL (e não só o `repadmin`) depois de promover um DC e depois de criar GPO; numa empresa, UPS nos servidores.
+- **Evidência:** `evidencias/fase1-lab1/LIS-PC001-T12-P07-automatic-repair.png`, `LIS-SRV01-P07-dcdiag-apos-falha-energia.png`, `LIS-SRV01-P07-eventos-DFSR.png`, `LIS-SRV01-P07-DFSR-4612.png`, `LIS-SRV01-P07-DFSR-estado-2-nos-dois.png`, `LIS-SRV01-P07-Policies-SRV01-vs-SRV02.png`, `LIS-SRV01-P07-GPO-id-e-repair-volume.png`, `LIS-SRV01-P07-chkdsk-NoErrorsFound.png`, `LIS-SRV01-P07-sysvol-passo2-4114.png`, `LIS-SRV02-P07-sysvol-passo2-4114.png`, `LIS-SRV01-P07-sysvol-passo3-4602.png`, `LIS-SRV01-P07-sysvol-estado-final-4.png`, `LIS-SRV01-P07-dcdiag-replsummary-depois.png`
 
 ### P06 · Add-Computer falha com "The specified domain either does not exist or could not be contacted"
 
