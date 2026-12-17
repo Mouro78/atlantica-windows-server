@@ -25,8 +25,9 @@ function Show-Estado {
         Format-Table PSComputerName, ReplicatedFolderName, State   # 2 = initial sync, 4 = Normal
 }
 function Show-Eventos ($Servidor, [int[]]$Ids) {
-    Get-WinEvent -ComputerName $Servidor -LogName 'DFS Replication' -MaxEvents 20 |
-        Where-Object Id -in $Ids |
+    # Invoke-Command (WinRM) e não Get-WinEvent -ComputerName (RPC, bloqueado pela firewall).
+    Invoke-Command -ComputerName $Servidor -ArgumentList (,$Ids) -ScriptBlock {
+        param($Ids) Get-WinEvent -LogName 'DFS Replication' -MaxEvents 20 | Where-Object Id -in $Ids } |
         Format-Table @{n='Servidor';e={$Servidor}}, TimeCreated, Id, LevelDisplayName -AutoSize
 }
 
