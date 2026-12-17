@@ -19,6 +19,15 @@ Formato: **problema → diagnóstico → causa → solução**, com o servidor i
 
 <!-- Novos problemas a partir daqui, o mais recente em cima. -->
 
+### P07 · LIS-PC001 não arranca depois de uma falha de energia (Automatic Repair)
+
+- **Data e máquina:** 2026-12-13 a 2026-12-17 · LIS-PC001 (anfitrião sem energia)
+- **Problema:** durante a Tarefa 12, a meio da instalação das RSAT (`Add-WindowsCapability`), houve uma falha de energia no PC anfitrião. Ao voltar a ligar a VM, o Windows entrou em ciclo: "Automatic Repair couldn't repair your PC. Log file: C:\WINDOWS\System32\Logfiles\Srt\SrtTrail.txt".
+- **Diagnóstico:** a falha deu-se enquanto o sistema escrevia ficheiros de sistema (componentes das RSAT); o Automatic Repair não conseguiu corrigir o arranque. Os DCs (LIS-SRV01 e LIS-SRV02) arrancaram sem erros.
+- **Causa:** encerramento abrupto da VM durante a escrita de ficheiros do sistema operativo (sem UPS no anfitrião).
+- **Solução:** reposição do snapshot `LIS-PC001-T11-dominio` (tirado no fim da Tarefa 11), seguida da repetição da Tarefa 12. O snapshot repõe também o hardware virtual, por isso a placa NAT teve de ser acrescentada de novo. Lição: snapshot antes de cada instalação longa; numa empresa, UPS e cópias de segurança dos postos (ou postos reinstaláveis por script, como o `07-LIS-PC001-dominio.ps1`).
+- **Evidência:** `evidencias/fase1-lab1/LIS-PC001-T12-P07-automatic-repair.png`
+
 ### P06 · Add-Computer falha com "The specified domain either does not exist or could not be contacted"
 
 - **Data e máquina:** 2026-12-10 · LIS-PC001
