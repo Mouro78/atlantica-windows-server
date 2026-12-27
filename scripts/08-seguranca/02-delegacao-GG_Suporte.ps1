@@ -25,9 +25,12 @@ Add-ADGroupMember GG_Suporte -Members sofia.costa
 #   CA   Reset Password  -> repor a password sem saber a antiga
 #   RPWP pwdLastSet      -> obrigar a mudar a password no próximo login
 #   RPWP lockoutTime     -> desbloquear a conta
-dsacls $ouU /I:S /G 'ATLANTICA\GG_Suporte:CA;Reset Password;user' | Out-Null
-dsacls $ouU /I:S /G 'ATLANTICA\GG_Suporte:RPWP;pwdLastSet;user' | Out-Null
-dsacls $ouU /I:S /G 'ATLANTICA\GG_Suporte:RPWP;lockoutTime;user' | Out-Null
+dsacls $ouU /I:S /G 'ATLANTICA\GG_Suporte:CA;Reset Password;user'
+ | Out-Null
+dsacls $ouU /I:S /G 'ATLANTICA\GG_Suporte:RPWP;pwdLastSet;user'
+ | Out-Null
+dsacls $ouU /I:S /G 'ATLANTICA\GG_Suporte:RPWP;lockoutTime;user'
+ | Out-Null
 
 Write-Host "`nPermissões da GG_Suporte na OU Utilizadores:" -ForegroundColor Cyan
 dsacls $ouU | Select-String -Pattern 'Suporte'
