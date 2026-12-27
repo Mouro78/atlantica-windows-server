@@ -35,7 +35,7 @@ Formato: **problema → diagnóstico → causa → solução**, com o servidor i
   ```
   Confirmação: `slmgr /dlv` passou a mostrar **License Status: Initial grace period**, "Time remaining: 14398 minute(s) (10 day(s))" e "Remaining Windows rearm count: 0". Isto cobre o período até à entrega. Como já não há mais rearms, a solução definitiva é ativar a avaliação (`slmgr /ato`, 180 dias) quando o ATL-FW01 der acesso à internet à LAN.
 - **Lição:** numa LAN de laboratório sem internet, verificar o estado da licença (`slmgr /dlv`) logo na instalação, e não deixar passar os 10 dias.
-- **Evidência:** `evidencias/fase1-lab1/LIS-SRV01-P09-slmgr-grace-expirado.png`, `evidencias/fase1-lab1/LIS-SRV01-P09-evento-1074-wlms-e-rearm.png`, `evidencias/fase1-lab1/LIS-SRV02-P09-rearm-grace-10dias.png`, `evidencias/fase1-lab1/LIS-PC001-P09-slmgr-licenciado.png`
+- **Evidência:** `evidencias/fase1-lab1/LIS-SRV01-P09-slmgr-grace-expirado.png`, `evidencias/fase1-lab1/LIS-SRV01-P09-evento-1074-wlms-e-rearm.png`, `evidencias/fase1-lab1/LIS-SRV01-P09-rearm-grace-10dias.png`, `evidencias/fase1-lab1/LIS-SRV02-P09-rearm-grace-10dias.png`, `evidencias/fase1-lab1/LIS-PC001-P09-slmgr-licenciado.png`
 
 ### P08 · RSAT do Active Directory não instala (0x800700B7)
 
