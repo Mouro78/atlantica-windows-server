@@ -24,14 +24,18 @@ Decisão de 27 dez: com 4 dias até à entrega, fazem-se primeiro as tarefas dos
 
 ## Calendário (revisto 27 dez, 18h · entrega a 1 jan, por confirmar)
 
+Disponibilidade: 28, 29 e 30 só a partir das 19h (~4 h por noite).
+
 | Dia | Trabalho |
 | --- | --- |
-| Dom 27 | ✅ Lab 1 T12 + desafio final · snapshot Lab1-final · **18h–20h:** Lab 2 T7–T8 (adm0, delegação) + sites/subnets |
-| Seg 28 | Lab 3 T1–T2 (auditoria remota) e T4–T8 (DHCP failover) · evidência DNS (Lab 4 T1–T4: zona inversa, segura, scavenging) |
-| Ter 29 | LIS-SRV03 · partilhas AGDLP + ABE · quotas e file screens FSRM · VSS · drive P: por GPO |
-| Qua 30 | Manhã: JEA (bónus) · tarde: relatório (Pedro escreve; Claude prepara índice de evidências, checklist e declaração de IA) |
-| Qui 31 | Relatório: escrita e revisão de clareza/português |
-| Sex 1 | Revisão final e entrega · margem para imprevistos |
+| Dom 27 | ✅ Lab 1 T12 + desafio final · **18h–20h30:** Lab 2 T7–T8 (adm0, delegação) + sites/subnets · se houver fôlego: começar a instalar o LIS-SRV03 (só o Windows) |
+| Seg 28 (19h) | Lab 3: DHCP failover (T4–T8) + evidências DNS (zona inversa, segura, scavenging) |
+| Ter 29 (19h) | LIS-SRV03: domínio, disco D:, partilhas AGDLP + ABE, quotas FSRM |
+| Qua 30 (19h) | LIS-SRV03: file screens, VSS + Previous Versions, drive P: por GPO · JEA só se sobrar |
+| Qui 31 | Relatório (Pedro escreve; Claude prepara de dia: estrutura, índice de evidências, checklist, declaração de IA) |
+| Sex 1 | Revisão final e entrega |
+
+Durante o dia (sem o Pedro) o Claude prepara os scripts da noite seguinte e o esqueleto do relatório, para as noites serem só executar e verificar.
 
 ## Só se sobrar tempo
 
