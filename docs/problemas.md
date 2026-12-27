@@ -19,6 +19,24 @@ Formato: **problema → diagnóstico → causa → solução**, com o servidor i
 
 <!-- Novos problemas a partir daqui, o mais recente em cima. -->
 
+### P09 · DCs desligam-se sozinhos cerca de uma vez por hora
+
+- **Data e máquina:** 2026-12-27 · LIS-SRV01 e LIS-SRV02
+- **Problema:** os dois DCs apareciam desligados sem ninguém os ter desligado (por exemplo, às 16h encontrei-os ambos off). Durante a sessão, voltavam a desligar-se passado algum tempo.
+- **Diagnóstico:**
+  - Os eventos de encerramento do sistema (ID 1074) no LIS-SRV01 mostraram, às 12:16:14: *"The process C:\WINDOWS\system32\wlms\wlms.exe has initiated the shutdown… The license period for this installation of Windows has expired."* Os outros eventos (vmtoolsd.exe) correspondiam a encerramentos feitos por mim no VMware ("Shut Down Guest").
+  - `slmgr /dlv` mostrou `ServerStandardEval`, `TIMEBASED_EVAL`, **License Status: Notification**, **0xC004F009 (grace time expired)** e "Remaining Windows rearm count: 1".
+  - No LIS-PC001, `slmgr /dlv` mostrou **Licensed**, com 90 dias de avaliação: o Windows 11 ativou-se quando teve internet pela placa NAT (T12).
+- **Causa:** a avaliação do Windows Server 2025 tem de ser ativada pela internet nos primeiros 10 dias. Os DCs estão numa LAN isolada (sem internet), por isso a ativação nunca aconteceu, o período de graça expirou e o serviço de licenciamento (wlms) passou a desligar o servidor a cada hora.
+- **Solução:** reiniciar o período de graça com o único rearm disponível, um DC de cada vez para o domínio nunca ficar sem DC:
+  ```powershell
+  slmgr /rearm        # no Server Core: cscript //nologo C:\Windows\System32\slmgr.vbs /rearm
+  Restart-Computer
+  ```
+  Confirmação: `slmgr /dlv` passou a mostrar **License Status: Initial grace period**, "Time remaining: 14398 minute(s) (10 day(s))" e "Remaining Windows rearm count: 0". Isto cobre o período até à entrega. Como já não há mais rearms, a solução definitiva é ativar a avaliação (`slmgr /ato`, 180 dias) quando o ATL-FW01 der acesso à internet à LAN.
+- **Lição:** numa LAN de laboratório sem internet, verificar o estado da licença (`slmgr /dlv`) logo na instalação, e não deixar passar os 10 dias.
+- **Evidência:** `evidencias/fase1-lab1/LIS-SRV01-P09-slmgr-grace-expirado.png`, `evidencias/fase1-lab1/LIS-SRV01-P09-evento-1074-wlms-e-rearm.png`, `evidencias/fase1-lab1/LIS-SRV02-P09-rearm-grace-10dias.png`, `evidencias/fase1-lab1/LIS-PC001-P09-slmgr-licenciado.png`
+
 ### P08 · RSAT do Active Directory não instala (0x800700B7)
 
 - **Data e máquina:** 2026-12-27 · LIS-PC001
