@@ -28,7 +28,8 @@ Feita a 27 dez a partir do LIS-PC001 (RSAT), como `ATLANTICA\Administrator`.
 - Script `scripts/04-sites/01-sites-subredes.ps1`: `Default-First-Site-Name` renomeado para **LISBOA**; sites PORTO, FARO, EVORA; sub-redes 192.168.10/20/30/40.0/24 associadas; site links LISBOA-PORTO, LISBOA-FARO, LISBOA-EVORA (custo 100, 15 min). O DEFAULTIPSITELINK fica só com LISBOA (180 min, sem efeito).
 - `Get-ADDomainController`: LIS-SRV01 e LIS-SRV02 no site LISBOA.
 - Justificação (D10): só Lisboa tem DCs; PORTO com POR-SRV01 é trabalho futuro; FARO e EVORA autenticam-se em Lisboa pelo site link.
-- Evidências: `LIS-PC001-Sites-1-sites-subredes-links.png`.
+- `nltest /dsgetsite` no PC continuou a dar `Default-First-Site-Name` (cache do Netlogon). Resolvido com `repadmin /syncall LIS-SRV01 /AdeP`, `Restart-Service Netlogon` nos dois DCs (por `Invoke-Command`) e `nltest /sc_reset:atlantica.pt` → `LISBOA`.
+- Evidências: `LIS-PC001-Sites-1-sites-subredes-links.png`, `-2-dsgetsite-antes.png`, `-3-dsgetsite-LISBOA.txt`.
 
 ## O que falta do Lab 2 (trabalho futuro)
 

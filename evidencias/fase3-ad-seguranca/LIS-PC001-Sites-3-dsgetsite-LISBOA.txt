@@ -1,0 +1,14 @@
+Máquina: LIS-PC001 (como ATLANTICA\Administrator) · 2026-12-27 18:36
+Bónus · sites e sub-redes · forçar a atualização do site
+
+PS> nltest /dsgetsite
+Default-First-Site-Name                      <- cache do Netlogon, antes de forçar
+PS> repadmin /syncall LIS-SRV01 /AdeP
+  5 partições LIS-SRV01 -> LIS-SRV02 "SyncAll terminated with no errors."
+  (os DN já mostram CN=LIS-SRV0x,CN=Servers,CN=LISBOA,CN=Sites,CN=Configuration)
+PS> Invoke-Command -ComputerName LIS-SRV01, LIS-SRV02 { Restart-Service Netlogon }
+PS> nltest /sc_reset:atlantica.pt
+Trusted DC Name \\LIS-SRV02.atlantica.pt
+Trusted DC Connection Status Status = 0 0x0 NERR_Success
+PS> nltest /dsgetsite
+LISBOA
