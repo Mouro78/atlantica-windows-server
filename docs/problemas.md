@@ -19,6 +19,23 @@ Formato: **problema → diagnóstico → causa → solução**, com o servidor i
 
 <!-- Novos problemas a partir daqui, o mais recente em cima. -->
 
+### P10 · OPNsense recusa a password do root na consola depois da instalação
+
+- **Data e máquina:** 2026-12-27 · ATL-FW01
+- **Problema:** depois de instalar o OPNsense 26.7 e reiniciar a partir do disco, o login na consola dava "Login incorrect" para `root`, tanto com a password definida no instalador como com a de origem (`opnsense`).
+- **Diagnóstico:** o instalador tinha sido feito com o keymap Portuguese, mas o sistema instalado arranca com o teclado US. Uma das tentativas mostrou `^[[3~` no campo do login (a tecla Delete lida em US). Com teclados diferentes, os símbolos da password escritos na instalação não correspondem às mesmas teclas na consola.
+- **Causa:** diferença de mapa de teclado entre o instalador (PT) e o sistema instalado (US).
+- **Solução:** repor a password em modo single user (procedimento oficial do OPNsense, troubleshooting › password reset):
+  1. Reiniciar e, no menu do FreeBSD, escolher **2 (Boot Single user)**; Enter na pergunta da shell.
+  2. `fsck -y /` (o disco tinha ficado "not properly dismounted" por causa do reinício forçado).
+  3. `/sbin/mount -o rw /`
+  4. `opnsense-shell password` › `y` › nova password só com letras e números.
+  5. `reboot`
+
+  Nota: `passwd root` não serve no OPNsense, porque as contas são recriadas a partir da configuração (config.xml) no arranque. Confirmação: "The root user has been reset successfully." e login aceite a seguir.
+- **Lição:** em consolas de VMs, usar passwords sem símbolos dependentes do teclado (o comprimento compensa) ou confirmar o keymap antes de as definir.
+- **Evidência:** `evidencias/fase2-opnsense-porto/ATL-FW01-P10-reposicao-root-single-user.png`
+
 ### P09 · DCs desligam-se sozinhos cerca de uma vez por hora
 
 - **Data e máquina:** 2026-12-27 · LIS-SRV01 e LIS-SRV02
@@ -33,9 +50,9 @@ Formato: **problema → diagnóstico → causa → solução**, com o servidor i
   slmgr /rearm        # no Server Core: cscript //nologo C:\Windows\System32\slmgr.vbs /rearm
   Restart-Computer
   ```
-  Confirmação: `slmgr /dlv` passou a mostrar **License Status: Initial grace period**, "Time remaining: 14398 minute(s) (10 day(s))" e "Remaining Windows rearm count: 0". Isto cobre o período até à entrega. Como já não há mais rearms, a solução definitiva é ativar a avaliação (`slmgr /ato`, 180 dias) quando o ATL-FW01 der acesso à internet à LAN.
+  Confirmação: `slmgr /dlv` passou a mostrar **License Status: Initial grace period**, "Time remaining: 14398 minute(s) (10 day(s))" e "Remaining Windows rearm count: 0". Como já não havia mais rearms, a solução definitiva veio no mesmo dia, depois de instalar o ATL-FW01: com a LAN já com saída para a internet (`Test-NetConnection 1.1.1.1 -Port 443` = True a partir da 192.168.10.1), `slmgr /ato` (no Core, `cscript //nologo C:\Windows\System32\slmgr.vbs /ato`) devolveu "Product activated successfully", e `slmgr /dlv` passou a **License Status: Licensed**, "Timebased activation expiration: 259200 minute(s) (180 day(s))".
 - **Lição:** numa LAN de laboratório sem internet, verificar o estado da licença (`slmgr /dlv`) logo na instalação, e não deixar passar os 10 dias.
-- **Evidência:** `evidencias/fase1-lab1/LIS-SRV01-P09-slmgr-grace-expirado.png`, `evidencias/fase1-lab1/LIS-SRV01-P09-evento-1074-wlms-e-rearm.png`, `evidencias/fase1-lab1/LIS-SRV01-P09-rearm-grace-10dias.png`, `evidencias/fase1-lab1/LIS-SRV02-P09-rearm-grace-10dias.png`, `evidencias/fase1-lab1/LIS-PC001-P09-slmgr-licenciado.png`
+- **Evidência:** `evidencias/fase1-lab1/LIS-SRV01-P09-slmgr-grace-expirado.png`, `evidencias/fase1-lab1/LIS-SRV01-P09-evento-1074-wlms-e-rearm.png`, `evidencias/fase1-lab1/LIS-SRV01-P09-rearm-grace-10dias.png`, `evidencias/fase1-lab1/LIS-SRV02-P09-rearm-grace-10dias.png`, `evidencias/fase1-lab1/LIS-PC001-P09-slmgr-licenciado.png`, `evidencias/fase1-lab1/LIS-SRV01-P09-slmgr-ato-ativado.png`, `evidencias/fase1-lab1/LIS-SRV02-P09-slmgr-ato-licenciado-180dias.png`
 
 ### P08 · RSAT do Active Directory não instala (0x800700B7)
 
