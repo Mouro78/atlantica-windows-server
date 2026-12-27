@@ -151,6 +151,30 @@ Feita a 27 dez (a 1.ª tentativa, a 13 dez, foi interrompida pela falha de energ
 - Fecho: placa NAT desligada no VMware, `New-NetRoute -InterfaceAlias LAN -DestinationPrefix 0.0.0.0/0 -NextHop 192.168.10.254` (pronta para o ATL-FW01), `nslookup atlantica.pt` → servidor LIS-SRV01, respostas 192.168.10.1 e 192.168.10.2.
 - Evidências: `LIS-PC001-T12-1` a `LIS-PC001-T12-12` em `evidencias/fase1-lab1/`.
 
+## Desafio final · O LIS-SRV01 deixa de responder
+
+Feito a 27 dez, entre as 16:41 e as 16:53.
+
+1. **Preparar:** a partir do LIS-PC001 (RSAT), `New-ADUser rui.costa … -Server LIS-SRV01` na OU Operacoes, membro de GG_Operacoes, com a password pedida por `Read-Host -AsSecureString`. `repadmin /syncall LIS-SRV01 /AdeP` (5 partições, sem erros) e `Get-ADUser rui.costa -Server LIS-SRV02` confirmaram a conta no DC02 antes da falha.
+2. **Provocar a falha:** LIS-SRV01 desligado com "Shut Down Guest" (equivale ao `Stop-VM` do guião em Hyper-V).
+3. **Provar que funciona**, no LIS-PC001 como `ATLANTICA\rui.costa` (primeiro login, sem credenciais em cache):
+   - cmd bloqueado ("The command prompt has been disabled by your administrator");
+   - `$env:LOGONSERVER` = `\\LIS-SRV02`;
+   - `nltest /dsgetdc:atlantica.pt /force` → `\\LIS-SRV02.atlantica.pt` (192.168.10.2), flags GC, KDC, WRITABLE, DNS_DC;
+   - `klist`: 7 bilhetes Kerberos emitidos às 16:44, todos com `Kdc Called: LIS-SRV02`;
+   - `gpresult /r /scope user`: U_Bloquear_CMD "applied from LIS-SRV02.atlantica.pt"; grupos GG_Operacoes e DL_Partilha_Operacoes_RW;
+   - DNS: `nslookup atlantica.pt` deu timeout, porque o nslookup só pergunta ao 1.º servidor (192.168.10.1, desligado). `nslookup atlantica.pt 192.168.10.2` e `Resolve-DnsName atlantica.pt` (resolvedor do Windows, que passa ao 2.º servidor) responderam .1 e .2.
+4. **Recuperar:** no LIS-SRV02, com o DC01 ainda desligado, `Set-ADUser rui.costa -Description "Alterado no LIS-SRV02 com o LIS-SRV01 desligado"` (whenChanged 16:50:31). Religado o LIS-SRV01, `Get-ADUser rui.costa -Server LIS-SRV01` mostra a descrição nova e `repadmin /replsummary` dá 0/5 falhas nos dois sentidos (largest delta 11m58s = o tempo em que o DC01 esteve desligado).
+
+Nota: este teste só passa a GPO porque o SYSVOL foi reparado no P07; antes disso o LIS-SRV02 não tinha a U_Bloquear_CMD.
+
+Perguntas do guião para o relatório (respostas a escrever pelo Pedro):
+- Como provam que não foram credenciais em cache? (ver `klist`, primeiro login do rui.costa)
+- O que falharia se o DC02 não tivesse DNS? (ver o timeout do nslookup no .1)
+- E se o DC01 nunca voltasse: o que fariam às FSMO? (ver Tarefa 8)
+
+Evidências: `LIS-PC001-Desafio-1` a `-7`, `LIS-SRV01-Desafio-2-shutdown.png`, `LIS-SRV02-Desafio-8` e `-9`.
+
 ## O que falta na Fase 1
 
 - [x] Snapshots conjuntos `LIS-SRV01-T7-dois-DCs` e `LIS-SRV02-T7-dois-DCs`
@@ -159,4 +183,5 @@ Feita a 27 dez (a 1.ª tentativa, a 13 dez, foi interrompida pela falha de energ
 - [x] Tarefa 10 · GPO U_Bloquear_CMD (verificada no LIS-PC001)
 - [x] Tarefa 11 · LIS-PC001 no domínio
 - [x] Tarefa 12 · Internet, WAC e RSAT
-- [ ] Desafio final · desligar um DC e provar que o domínio continua a funcionar
+- [x] Desafio final · desligar um DC e provar que o domínio continua a funcionar
+- [ ] Snapshots conjuntos `Lab1-final` (LIS-SRV01, LIS-SRV02, LIS-PC001)
