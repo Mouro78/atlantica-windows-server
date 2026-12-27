@@ -137,6 +137,20 @@ netdom query fsmo
 - Nota: `Site Name: N/A` porque ainda não há subnets associadas a sites AD (fica resolvido na fase de sites).
 - Evidências: `LIS-PC001-T11-1-winver-26H2.png`, `LIS-SRV01-T11-2-PC001-OU-Lisboa.png`, `LIS-PC001-T11-3-cmd-bloqueado-marta.png`, `LIS-PC001-T11-4-gpresult-marta.png`
 
+## Tarefa 12 · Posto de administração: placa NAT, RSAT e WAC
+
+Feita a 27 dez (a 1.ª tentativa, a 13 dez, foi interrompida pela falha de energia do P07).
+
+- Antes: `Test-ComputerSecureChannel` = **True** depois da reposição do snapshot; Ethernet0 = 192.168.10.3 (LAN), Ethernet1 = 192.168.32.132 (NAT do VMware). Snapshot `LIS-PC001-T12-pre-RSAT`.
+- Script `08-LIS-PC001-NAT-RSAT.ps1`: placas renomeadas LAN/NAT, métrica LAN 10 e NAT 50, rota por omissão retirada da LAN. `Test-NetConnection www.microsoft.com -Port 443` → **True** pela placa NAT (o nome foi resolvido pelo DNS dos DCs).
+- RSAT: GroupPolicy, Dns e ServerManager instaladas à 1.ª. **ActiveDirectory.DS-LDS.Tools** falhou com "Cannot create a file when that file already exists" (0x800700B7) e instalou-se à 2.ª tentativa, sem reinício (P08). O script passou a repetir sozinho e a ser idempotente.
+- `Get-ADDomainController` a partir do PC: falhou primeiro ("Unable to find a default server with Active Directory Web Services running") porque os DCs estavam desligados. Com os DCs ligados, lista LIS-SRV01 (.1) e LIS-SRV02 (.2).
+- `dsa.msc` no PC mostra a estrutura ATLANTICA › Utilizadores › departamentos (OU Operacoes: Marta Lopes, Bruno Matias).
+- Windows Admin Center 2611 (v2): **Administration Mode** (até ~10 nós, sem base de dados, instalável no Windows 11), **Express setup** (num cliente fica só local, porta 6600), **certificado autoassinado** (não há PKI; trabalho futuro: AD CS), atualizações em modo "Notify" (o PC deixa de ter internet), diagnóstico "Required".
+- Servidores adicionados com "Add one" pelo FQDN (a pesquisa no AD com `LIS-SRV*` não devolveu resultados). O WAC abre o **LIS-SRV02 (Server Core)** com Overview, CPU e ferramentas gráficas.
+- Fecho: placa NAT desligada no VMware, `New-NetRoute -InterfaceAlias LAN -DestinationPrefix 0.0.0.0/0 -NextHop 192.168.10.254` (pronta para o ATL-FW01), `nslookup atlantica.pt` → servidor LIS-SRV01, respostas 192.168.10.1 e 192.168.10.2.
+- Evidências: `LIS-PC001-T12-1` a `LIS-PC001-T12-12` em `evidencias/fase1-lab1/`.
+
 ## O que falta na Fase 1
 
 - [x] Snapshots conjuntos `LIS-SRV01-T7-dois-DCs` e `LIS-SRV02-T7-dois-DCs`
@@ -144,5 +158,5 @@ netdom query fsmo
 - [x] Tarefa 9 · OUs, grupos AGDLP e utilizadores
 - [x] Tarefa 10 · GPO U_Bloquear_CMD (verificada no LIS-PC001)
 - [x] Tarefa 11 · LIS-PC001 no domínio
-- [ ] Tarefa 12 · Internet, WAC e RSAT
+- [x] Tarefa 12 · Internet, WAC e RSAT
 - [ ] Desafio final · desligar um DC e provar que o domínio continua a funcionar

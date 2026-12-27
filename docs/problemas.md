@@ -19,6 +19,15 @@ Formato: **problema → diagnóstico → causa → solução**, com o servidor i
 
 <!-- Novos problemas a partir daqui, o mais recente em cima. -->
 
+### P08 · RSAT do Active Directory não instala (0x800700B7)
+
+- **Data e máquina:** 2026-12-27 · LIS-PC001
+- **Problema:** no script 08, `Add-WindowsCapability` falhou na primeira RSAT com "Cannot create a file when that file already exists" (COMException, `Microsoft.Dism.Commands.AddWindowsCapabilityCommand`). As outras três instalaram-se.
+- **Diagnóstico:** `Get-WindowsCapability -Online -Name Rsat* | Where-Object Name -match 'ActiveDirectory|GroupPolicy|Dns|ServerManager'` → `Rsat.ActiveDirectory.DS-LDS.Tools` **NotPresent**, as restantes **Installed**.
+- **Causa provável:** conflito momentâneo no serviço de componentes (o PC acabava de arrancar de um snapshot e o Windows Update estaria a trabalhar ao mesmo tempo). Não foi preciso reiniciar.
+- **Solução:** `Add-WindowsCapability -Online -Name 'Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0'` → `Online : True`, `RestartNeeded : False`. O script 08 passou a tentar outra vez ao fim de 30 s e a mostrar o estado final das 4 RSAT.
+- **Evidência:** `evidencias/fase1-lab1/LIS-PC001-T12-2-internet-ok-erro-RSAT.png`, `LIS-PC001-T12-4-estado-RSAT.png`, `LIS-PC001-T12-5-RSAT-AD-instalada.png`
+
 ### P07 · Falha de energia: LIS-PC001 não arranca e SYSVOL bloqueado nos dois DCs
 
 - **Data e máquina:** 2026-12-13 a 2026-12-17 · LIS-PC001, LIS-SRV01, LIS-SRV02 (anfitrião sem energia)
