@@ -1,0 +1,12 @@
+Máquina: LIS-PC001 (como ATLANTICA\Administrator, RSAT) · 2026-12-27 16:41
+Desafio final Lab 1 · passo 1: criar rui.costa no LIS-SRV01 e confirmar no LIS-SRV02
+
+PS> $pw = Read-Host "Password do rui.costa" -AsSecureString
+PS> New-ADUser -Name "Rui Costa" -SamAccountName rui.costa -UserPrincipalName rui.costa@atlantica.pt -Path "OU=Operacoes,OU=Utilizadores,OU=ATLANTICA,DC=atlantica,DC=pt" -AccountPassword $pw -Enabled $true -Server LIS-SRV01
+PS> Add-ADGroupMember GG_Operacoes -Members rui.costa -Server LIS-SRV01
+PS> repadmin /syncall LIS-SRV01 /AdeP
+  ForestDnsZones, DomainDnsZones, Schema, Configuration, DC=atlantica,DC=pt:
+  LIS-SRV01 -> LIS-SRV02 "replication completed successfully" · "SyncAll terminated with no errors." (5 partições)
+PS> Get-ADUser rui.costa -Server LIS-SRV02 -Properties MemberOf | ft Name, DistinguishedName, MemberOf
+Name      DistinguishedName                                                         MemberOf
+Rui Costa CN=Rui Costa,OU=Operacoes,OU=Utilizadores,OU=ATLANTICA,DC=atlantica,DC=pt {CN=GG_Operacoes,OU=Grupos,OU=ATLANTICA,DC=atlantica,DC=pt}
