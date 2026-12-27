@@ -1,0 +1,23 @@
+Máquina: LIS-PC001 (como ATLANTICA\Administrator, RSAT) · 2026-12-27 18:26
+Lab 2 · Tarefa 8 · scripts/08-seguranca/02-delegacao-GG_Suporte.ps1
+OU: OU=Utilizadores,OU=ATLANTICA,DC=atlantica,DC=pt
+
+dsacls ... /I:S /G "ATLANTICA\GG_Suporte:CA;Reset Password;user"   -> The command completed successfully
+dsacls ... /I:S /G "ATLANTICA\GG_Suporte:RPWP;pwdLastSet;user"     -> The command completed successfully
+dsacls ... /I:S /G "ATLANTICA\GG_Suporte:RPWP;lockoutTime;user"    -> The command completed successfully
+
+Inherited to user
+Allow ATLANTICA\GG_Suporte            Reset Password
+Allow ATLANTICA\GG_Suporte            SPECIAL ACCESS for pwdLastSet
+                                      WRITE PROPERTY
+                                      READ PROPERTY
+Allow ATLANTICA\GG_Suporte            SPECIAL ACCESS for lockoutTime
+                                      WRITE PROPERTY
+                                      READ PROPERTY
+
+Na mesma ACL: "Deny Everyone · DELETE / DELETE CHILD / DELETE TREE" = proteção da OU contra eliminação acidental.
+
+Permissões da GG_Suporte na OU Utilizadores (resumo final do script):
+Allow ATLANTICA\GG_Suporte            Reset Password
+Allow ATLANTICA\GG_Suporte            SPECIAL ACCESS for pwdLastSet
+Allow ATLANTICA\GG_Suporte            SPECIAL ACCESS for lockoutTime
