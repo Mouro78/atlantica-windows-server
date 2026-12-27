@@ -10,9 +10,9 @@ Decisão de 27 dez: com 4 dias até à entrega, fazem-se primeiro as tarefas dos
 | OU + grupos AGDLP | ✅ feito | Lab 1 T9 |
 | GPO verificada | ✅ feita | Lab 1 T10–T11 (`gpresult` da marta.lopes) |
 | DNS integrado no AD | ✅ feito (falta evidência dedicada) | Lab 1 T5–T7 · `Get-DnsServerZone` |
-| Contas administrativas separadas + delegação | ⏳ por fazer | Lab 2 T7 (adm0-marta.lopes) e T8 (GG_Suporte / sofia.costa) |
+| Contas administrativas separadas + delegação | ⏳ hoje (27) | Lab 2 T7 (adm0-marta.lopes) e T8 (GG_Suporte / sofia.costa) |
 | DHCP com failover | ⏳ por fazer | Lab 3 T4–T8 |
-| Partilhas com quotas FSRM + VSS | ⏳ por fazer | Aula 4 · LIS-SRV03 (PDF do Lab 4 em falta) |
+| Partilhas com quotas FSRM + VSS | ⏳ por fazer | Lab 4 · LIS-SRV03 (docs/plano-lab4.md) |
 
 ## Bónus
 
@@ -22,15 +22,16 @@ Decisão de 27 dez: com 4 dias até à entrega, fazem-se primeiro as tarefas dos
 | JEA | ~1 h (só LIS-SRV01 + LIS-PC001) | Lab 3 T9–T10, depois do DHCP |
 | Server Core + automação PowerShell | ✅ já existe | LIS-SRV02 Core + scripts do repositório |
 
-## Calendário
+## Calendário (revisto 27 dez, 18h · entrega a 1 jan, por confirmar)
 
 | Dia | Trabalho |
 | --- | --- |
-| Dom 27 | Lab 1 T12 (NAT, RSAT, WAC) + desafio final · snapshot Lab1-final · Lab 2 T7–T8 (adm0, delegação) |
-| Seg 28 | Lab 3 T1–T2 (auditoria remota, tabela dos 10 pontos) e T4–T8 (DHCP failover) · evidência DNS · sites/subnets |
-| Ter 29 | LIS-SRV03 (Core) · partilhas AGDLP · quotas FSRM · VSS · JEA se houver tempo |
-| Qua 30 | Relatório (Pedro escreve; Claude prepara índice de evidências, checklist e declaração de IA, e revê) |
-| Qui 31 | Revisão final e entrega · margem para imprevistos |
+| Dom 27 | ✅ Lab 1 T12 + desafio final · snapshot Lab1-final · **18h–20h:** Lab 2 T7–T8 (adm0, delegação) + sites/subnets |
+| Seg 28 | Lab 3 T1–T2 (auditoria remota) e T4–T8 (DHCP failover) · evidência DNS (Lab 4 T1–T4: zona inversa, segura, scavenging) |
+| Ter 29 | LIS-SRV03 · partilhas AGDLP + ABE · quotas e file screens FSRM · VSS · drive P: por GPO |
+| Qua 30 | Manhã: JEA (bónus) · tarde: relatório (Pedro escreve; Claude prepara índice de evidências, checklist e declaração de IA) |
+| Qui 31 | Relatório: escrita e revisão de clareza/português |
+| Sex 1 | Revisão final e entrega · margem para imprevistos |
 
 ## Só se sobrar tempo
 
