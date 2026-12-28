@@ -14,7 +14,9 @@ if ($Fase -eq 'antes') {
 } else {
     Get-ChildItem $p | Out-Null
 }
-Get-SmbConnection | Where-Object ServerName -like 'LIS-SRV03*' | Format-Table ServerName, ShareName, Dialect, Signed, Encrypted
+# Get-SmbConnection precisa de administrador (Access denied como marta): a prova da cifra fica no servidor
+# (Get-SmbShare EncryptData True + Get-SmbSession no script 07).
+Get-ChildItem $p | Format-Table Name, Length, LastWriteTime
 if ($Fase -eq 'depois') {
     Remove-Item "$p\relatorio.txt"
     "relatorio.txt apagado. Recuperar pelas Previous Versions da pasta Operacoes."
