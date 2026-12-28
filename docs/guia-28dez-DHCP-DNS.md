@@ -36,14 +36,14 @@ Antes de começar: Pull no GitHub Desktop; LIS-SRV01, LIS-SRV02 e LIS-PC001 liga
 
 `05-dhcp\02-T4-DHCP-LIS-SRV01.ps1` (pede a password da svc-dhcpdns: guarda-a, volta a ser pedida no passo 4)
 
-- Esperar: `lis-srv01.atlantica.pt` autorizado; âmbito 192.168.10.0 **LAN-LISBOA**, .100–.200, 8 dias, Active; opções **6** (DNS .1 e .2) e **15** (atlantica.pt), **sem a 3**; DnsCredential = svc-dhcpdns; a svc-dhcpdns sem grupos privilegiados, na OU ContasServico.
+- Esperar: `lis-srv01.atlantica.pt` autorizado; âmbito 192.168.10.0 **LAN-LISBOA**, .100–.200, 8 dias, Active; opções **3** (router .254, o ATL-FW01), **6** (DNS .1 e .2) e **15** (atlantica.pt); DnsCredential = svc-dhcpdns; a svc-dhcpdns sem grupos privilegiados, na OU ContasServico.
 - Consola DHCP (dhcpmgmt.msc): ícone verde. Server Manager sem aviso amarelo.
 - Evidência: `LIS-SRV01-L3-T4-DHCP-ambito`.
 
 ## 3 · T5 · PC passa a DHCP + reserva (20 min)
 
 No **LIS-PC001** (Administrator, PowerShell Admin): `05-dhcp\03-T5-LIS-PC001-para-DHCP.ps1`
-- Esperar no `ipconfig /all`: DHCP Enabled Yes; IP entre .100 e .200 (provavelmente **.100**); DHCP Server .1; DNS .1 e .2; Lease 8 dias; sem gateway.
+- Esperar no `ipconfig /all`: DHCP Enabled Yes; IP entre .100 e .200 (provavelmente **.100**); DHCP Server .1; DNS .1 e .2; Lease 8 dias; Default Gateway **192.168.10.254**; no fim, `TcpTestSucceeded True` para 1.1.1.1 (internet pelo ATL-FW01).
 - Atenção: a sessão de rede cai por instantes; o WAC e as RSAT voltam a funcionar logo a seguir.
 
 No **LIS-SRV01**: `05-dhcp\04-T5-reserva-PC001.ps1`

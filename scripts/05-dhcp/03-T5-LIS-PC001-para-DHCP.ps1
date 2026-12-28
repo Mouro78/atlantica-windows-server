@@ -3,7 +3,8 @@
     Lab 3   : Tarefa 5 · o PC deixa o IP fixo (.3) e passa a receber IP por DHCP
     Porquê  : num posto de trabalho o IP fixo não escala; com DHCP o PC recebe IP, DNS e domínio
               do servidor, e a seguir a concessão passa a reserva (fica sempre com o mesmo IP).
-    Nota    : a placa NAT está desligada desde a T12, por isso não há teste de internet.
+    Nota    : a rota fixa para a .254 (T12) é removida; o gateway passa a vir do DHCP (opção 003).
+              O teste final prova que a internet continua a funcionar pelo ATL-FW01.
 #>
 #Requires -RunAsAdministrator
 
@@ -16,3 +17,4 @@ Set-DnsClientServerAddress -InterfaceAlias LAN -ResetServerAddresses
 ipconfig /renew LAN
 ipconfig /registerdns
 ipconfig /all
+Test-NetConnection 1.1.1.1 -Port 443 | Select-Object RemoteAddress, SourceAddress, TcpTestSucceeded

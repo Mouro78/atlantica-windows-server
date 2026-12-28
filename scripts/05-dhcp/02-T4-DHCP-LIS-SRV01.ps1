@@ -3,8 +3,8 @@
     Lab 3   : Tarefa 4 · DHCP no LIS-SRV01 e conta dedicada às atualizações de DNS
     Porquê  : - Autorizar no AD impede que um DHCP "pirata" num domínio dê endereços.
               - Âmbito LAN-LISBOA .100-.200 (os servidores ficam abaixo de .100, com IP fixo).
-              - Opções 006 (DNS = os dois DCs) e 015 (domínio). Sem 003 (router) de propósito:
-                o ATL-FW01 (.254) ainda não existe.
+              - Opções 003 (router = ATL-FW01 .254, instalado a 27 dez), 006 (DNS = os dois DCs,
+                nunca a firewall, senão os clientes não encontram o domínio) e 015 (domínio).
               - svc-dhcpdns: o DHCP regista no DNS os nomes dos clientes com esta conta sem
                 privilégios, em vez da conta de computador do DC (que daria aos registos o dono
                 errado e permitiria sequestrar nomes).
@@ -29,7 +29,7 @@ if (-not (Get-DhcpServerv4Scope -ScopeId 192.168.10.0 -ErrorAction SilentlyConti
     Add-DhcpServerv4Scope -Name 'LAN-LISBOA' -StartRange 192.168.10.100 -EndRange 192.168.10.200 `
         -SubnetMask 255.255.255.0 -LeaseDuration 8.00:00:00 -State Active
 }
-Set-DhcpServerv4OptionValue -ScopeId 192.168.10.0 -DnsServer 192.168.10.1, 192.168.10.2 -DnsDomain $dom
+Set-DhcpServerv4OptionValue -ScopeId 192.168.10.0 -Router 192.168.10.254 -DnsServer 192.168.10.1, 192.168.10.2 -DnsDomain $dom
 
 # Conta de serviço numa OU própria (proposta D13: não é pessoa nem administrador)
 $ouSvc = "OU=ContasServico,OU=ATLANTICA,$dc"
