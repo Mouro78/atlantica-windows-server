@@ -19,6 +19,21 @@ Formato: **problema → diagnóstico → causa → solução**, com o servidor i
 
 <!-- Novos problemas a partir daqui, o mais recente em cima. -->
 
+
+### P11 · No teste de falha do DHCP, o LIS-PC001 fica em APIPA (169.254.x.x) com o LIS-SRV02 em PartnerDown
+
+- **Data e máquina:** 2026-12-28 · LIS-SRV02 (servidor DHCP parceiro), LIS-PC001 (cliente)
+- **Problema:** na Tarefa 7 do Lab 3, com o LIS-SRV01 desligado e o failover já em `PartnerDown` no LIS-SRV02, o `ipconfig /renew` no LIS-PC001 deu timeout e o PC ficou com o endereço APIPA 169.254.9.72.
+- **Diagnóstico:** o estado do failover estava correto (`Get-DhcpServerv4Failover` = PartnerDown). `Get-DhcpServerInDC` listava os dois servidores como autorizados, mas no próprio LIS-SRV02 `(Get-DhcpServerSetting).IsAuthorized` devolvia `False`.
+- **Causa:** a autorização foi gravada no AD a partir do LIS-SRV01. O serviço DHCP do LIS-SRV02 foi reiniciado pelo script da T6 antes de essa alteração chegar ao AD do próprio LIS-SRV02. Ao arrancar, o serviço consultou o seu DC, não se encontrou autorizado e ficou calado (proteção contra servidores DHCP não autorizados). Só volta a verificar de hora a hora.
+- **Solução:**
+  ```powershell
+  Restart-Service DHCPServer
+  (Get-DhcpServerSetting).IsAuthorized   # True
+  ```
+  Depois disso o `ipconfig /renew` no LIS-PC001 obteve 192.168.10.100 com `DHCP Server 192.168.10.2` e concessão de 5 minutos (a MCLT, como previsto em PartnerDown). Prevenção: o script `scripts/05-dhcp/05-T6-failover-LIS-SRV02.ps1` passou a forçar a replicação (`repadmin /syncall LIS-SRV01 /AdeP`) antes de reiniciar o serviço e a mostrar o `IsAuthorized`.
+- **Evidência:** `evidencias/fase4-dhcp-jea/LIS-PC001-L3-T7-2-P11-renew-timeout-PartnerDown.png`, `LIS-SRV02-L3-T7-P11-IsAuthorized-False.png`, `LIS-SRV02-L3-T7-P11-restart-IsAuthorized-True.png`, `LIS-PC001-L3-T7-3-DHCP-pelo-SRV02.png`
+
 ### P10 · OPNsense recusa a password do root na consola depois da instalação
 
 - **Data e máquina:** 2026-12-27 · ATL-FW01
