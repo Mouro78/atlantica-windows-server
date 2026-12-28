@@ -15,7 +15,10 @@ if (-not (Get-DhcpServerInDC | Where-Object DnsName -eq "lis-srv02.$dom")) {
     Add-DhcpServerInDC -DnsName "lis-srv02.$dom" -IPAddress 192.168.10.2
 }
 Add-DhcpServerSecurityGroup -ComputerName "lis-srv02.$dom"
-Invoke-Command -ComputerName LIS-SRV02 { Restart-Service DHCPServer }
+# P11: a autorização é gravada no AD do LIS-SRV01; o LIS-SRV02 consulta o AD dele. Replicar
+# primeiro, senão o serviço arranca com IsAuthorized False e fica calado (volta a verificar só de hora a hora).
+repadmin /syncall LIS-SRV01 /AdeP | Out-Null
+Invoke-Command -ComputerName LIS-SRV02 { Restart-Service DHCPServer; (Get-DhcpServerSetting).IsAuthorized }
 
 $pw   = Read-Host 'Password da conta svc-dhcpdns' -AsSecureString
 $cred = [pscredential]::new('ATLANTICA\svc-dhcpdns', $pw)
