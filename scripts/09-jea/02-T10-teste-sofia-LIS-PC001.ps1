@@ -8,11 +8,11 @@
               6–8 recusados (ValidateSet / não reconhecido / NoLanguage)
 #>
 function Teste($n, $desc, [scriptblock]$sb, [switch]$SemEndpoint) {
-    "`n== $n. $desc"
+    Write-Host "`n== $n. $desc"
     try {
         if ($SemEndpoint) { Invoke-Command -ComputerName LIS-SRV01 -ScriptBlock $sb -ErrorAction Stop }
         else { Invoke-Command -ComputerName LIS-SRV01 -ConfigurationName JEA_DHCP -ScriptBlock $sb -ErrorAction Stop }
-    } catch { "RECUSADO: $($_.Exception.Message.Split([Environment]::NewLine)[0])" }
+    } catch { Write-Host "RECUSADO: $($_.Exception.Message.Split([Environment]::NewLine)[0])" -ForegroundColor Yellow }
 }
 "Utilizador: $(whoami)"
 Teste 1 'Sem endpoint JEA (sessão normal)' { hostname } -SemEndpoint
