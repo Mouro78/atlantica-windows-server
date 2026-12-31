@@ -23,3 +23,5 @@ O programa pede 11 secções, da identificação aos anexos, sempre pela mesma o
 | Arquitetura e fundamentação | 20% |
 | Diagnóstico e resolução de problemas | 10% |
 | Documentação | 10% |
+
+Esqueleto em Word: `Relatorio-Atlantica-esqueleto.docx` (11 secções, 43 figuras com legenda, síntese de requisitos e rascunho da declaração de IA). As notas a cinzento (✎) indicam o que o Pedro escreve e as fontes no repositório; apagar antes de entregar.
