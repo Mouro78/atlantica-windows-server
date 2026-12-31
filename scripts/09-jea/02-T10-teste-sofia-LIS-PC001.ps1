@@ -22,5 +22,5 @@ Teste 5 'Reiniciar o DHCP (permitido)' { Restart-Service -Name DHCPServer; Get-S
 Teste 6 'Reiniciar o NTDS (fora do ValidateSet)' { Restart-Service -Name NTDS }
 Teste 7 'Desligar o servidor' { Stop-Computer }
 Teste 8 'Usar uma variável (NoLanguage)' { $x = 1 }
-'`n== Comandos disponíveis na sessão JEA'
+"`n== Comandos disponíveis na sessão JEA"
 Invoke-Command -ComputerName LIS-SRV01 -ConfigurationName JEA_DHCP -ScriptBlock { Get-Command } | Format-Wide Name -Column 3
