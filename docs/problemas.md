@@ -20,6 +20,36 @@ Formato: **problema → diagnóstico → causa → solução**, com o servidor i
 <!-- Novos problemas a partir daqui, o mais recente em cima. -->
 
 
+### P13 · Transcrições do JEA legíveis e graváveis por qualquer utilizador do domínio
+
+- **Data e máquina:** 2026-12-31 · LIS-SRV01
+- **Problema:** na auditoria da Tarefa 10 do Lab 3, a pasta `C:\ProgramData\JEAConfiguration\Transcripts` dava `ReadAndExecute` e `Write` a `BUILTIN\Users`.
+- **Diagnóstico:** `(Get-Acl $t).Access` mostrou SYSTEM e Administrators com FullControl, mas também CREATOR OWNER e BUILTIN\Users, todos herdados de `C:\ProgramData`.
+- **Causa:** o `New-PSSessionConfigurationFile` cria a pasta sem mudar as permissões, e ela herda as de `C:\ProgramData`. Num DC, `BUILTIN\Users` inclui Domain Users, portanto a própria sofia.costa, que está a ser auditada, podia ler e apagar as transcrições do que fez.
+- **Solução:**
+  ```powershell
+  $t = 'C:\ProgramData\JEAConfiguration\Transcripts'
+  icacls $t /inheritance:r /grant:r 'SYSTEM:(OI)(CI)F' 'BUILTIN\Administrators:(OI)(CI)F'
+  icacls "$t\*" /reset /Q
+  ```
+  Confirmação: a ACL fica só com SYSTEM e Administrators (FullControl). As transcrições continuam a ser gravadas, porque a conta virtual do JEA é administradora. A correção ficou no `scripts/09-jea/01-T9-JEA-endpoint-LIS-SRV01.ps1`.
+- **Evidência:** `evidencias/fase4-dhcp-jea/LIS-SRV01-L3-T10-JEA-transcricoes-ACL-antes.png`, `LIS-SRV01-L3-T10-JEA-transcricoes-ACL-depois.png`
+
+### P12 · LIS-PC001 em APIPA e WinRM com erro 0x80090350: DHCP dos dois DCs não autorizado depois do arranque
+
+- **Data e máquina:** 2026-12-31 · LIS-SRV01, LIS-SRV02, LIS-PC001
+- **Problema:** ao testar o JEA como sofia.costa, todas as ligações ao LIS-SRV01 falharam com "WinRM cannot process the request… error 0x80090350 … Negotiate authentication: An unknown security error occurred", incluindo a que devia dar só "Access is denied". O LIS-PC001 também estava sem internet.
+- **Diagnóstico:** `ipconfig /all` no PC mostrou o APIPA 169.254.9.72, e `Test-NetConnection 192.168.10.1` falhou: sem rede para o DC, o Kerberos não funciona (a sofia só entrou no PC com credenciais em cache). No LIS-SRV01, o serviço DHCPServer estava Running, o failover em Normal e o âmbito Active, mas `(Get-DhcpServerSetting).IsAuthorized` devolvia False. O LIS-SRV02 também estava False. O relógio estava certo.
+- **Causa:** depois de as VMs serem ligadas, o serviço DHCP arrancou nos dois DCs antes de o Active Directory local estar pronto a responder. Não conseguiu confirmar a autorização, ficou em silêncio e só volta a verificar ao fim de uma hora. É o mesmo mecanismo do P11, agora causado pelo arranque e não por replicação.
+- **Solução:**
+  ```powershell
+  Restart-Service DHCPServer                                   # LIS-SRV01 -> IsAuthorized True
+  Invoke-Command LIS-SRV02 { Restart-Service DHCPServer }      # LIS-SRV02 -> True
+  sc.exe config DHCPServer start= delayed-auto                 # prevenção, nos dois DCs
+  ```
+  Depois, `ipconfig /renew` no LIS-PC001 voltou a dar 192.168.10.100 com gateway .254, e o teste JEA passou. Prevenção: com o arranque "Automatic (Delayed Start)", o DHCP só começa uns dois minutos depois, quando o AD já responde.
+- **Evidência:** `evidencias/fase4-dhcp-jea/LIS-PC001-L3-T10-P12-erro-0x80090350.png`, `LIS-PC001-L3-T10-P12-APIPA.png`, `LIS-SRV01-L3-T10-P12-IsAuthorized-False.png`, `LIS-SRV01-L3-T10-P12-restart-delayed-auto.png`, `LIS-SRV01-L3-T10-P12-SRV02-IsAuthorized-True.png`, `LIS-PC001-L3-T10-P12-renew-100.png`
+
 ### P11 · No teste de falha do DHCP, o LIS-PC001 fica em APIPA (169.254.x.x) com o LIS-SRV02 em PartnerDown
 
 - **Data e máquina:** 2026-12-28 · LIS-SRV02 (servidor DHCP parceiro), LIS-PC001 (cliente)

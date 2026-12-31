@@ -38,6 +38,12 @@ New-PSSessionConfigurationFile -Path C:\JEA\JEA_DHCP.pssc -SessionType Restricte
 '== A registar o endpoint (o WinRM reinicia; é normal a janela parar uns segundos)'
 Register-PSSessionConfiguration -Name JEA_DHCP -Path C:\JEA\JEA_DHCP.pssc -Force | Out-Null
 
+# P13: a pasta das transcrições herdava Read/Write para BUILTIN\Users (num DC inclui todos os utilizadores
+# do domínio): quem é auditado podia apagar o rasto. Fica só SYSTEM e Administrators.
+$t = 'C:\ProgramData\JEAConfiguration\Transcripts'
+New-Item -ItemType Directory -Path $t -Force | Out-Null
+icacls $t /inheritance:r /grant:r 'SYSTEM:(OI)(CI)F' 'BUILTIN\Administrators:(OI)(CI)F' | Out-Null
+
 '== Quem pode entrar'
 Get-PSSessionConfiguration -Name JEA_DHCP | Format-List Name, Permission
 '== O que a sofia.costa vai poder fazer (sem ser ela)'
