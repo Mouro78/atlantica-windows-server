@@ -19,6 +19,15 @@ Formato: **problema → diagnóstico → causa → solução**, com o servidor i
 
 <!-- Novos problemas a partir daqui, o mais recente em cima. -->
 
+### P14 · Replicação SRV02 → SRV01 com erro 8524 logo após o arranque
+
+- **Data e máquina:** 2027-01-01 · LIS-SRV01, LIS-SRV02
+- **Problema:** `repadmin /replsummary` no LIS-SRV02 mostrou 1 falha em 5 na replicação do LIS-SRV02 para o LIS-SRV01, com o erro `(8524) The DSA operation is unable to proceed because of a DNS lookup failure` e um *largest delta* de 21 h.
+- **Diagnóstico:** no LIS-SRV01, `Resolve-DnsName LIS-SRV02.atlantica.pt` devolveu 192.168.10.2, ou seja, o DNS já resolvia.
+- **Causa:** as VMs tinham estado desligadas durante a noite. Ao arrancar, o LIS-SRV01 tentou replicar antes de o DNS e o LIS-SRV02 estarem prontos, e essa tentativa falhada ficou registada até ao ciclo seguinte.
+- **Solução:** `repadmin /syncall /AdeP` no LIS-SRV02 forçou a replicação das 5 partições, sem erros. Um novo `repadmin /replsummary` mostrou 0 falhas nos dois sentidos.
+- **Evidência:** `evidencias/fase1-lab1/LIS-SRV02-relatorio-replsummary-8524-apos-arranque.png`, `LIS-SRV01-relatorio-Resolve-DnsName-SRV02.png`, `LIS-SRV02-relatorio-syncall-sem-erros.png`, `LIS-SRV02-relatorio-replsummary-0-falhas.png`
+
 
 ### P13 · Transcrições do JEA legíveis e graváveis por qualquer utilizador do domínio
 
